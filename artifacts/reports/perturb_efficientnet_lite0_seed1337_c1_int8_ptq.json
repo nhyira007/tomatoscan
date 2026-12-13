@@ -1,0 +1,22 @@
+{
+  "model": "artifacts/tflite/efficientnet_lite0_seed1337/c1_int8_ptq.tflite",
+  "architecture": "efficientnet_lite0",
+  "n_evaluated": 2385,
+  "n_skipped_segmentation": 13,
+  "leaf_fraction_mean": 0.4136,
+  "leaf_fraction_p05": 0.2336,
+  "leaf_fraction_p95": 0.5698,
+  "accuracy": {
+    "none": 0.9673,
+    "uniform": 0.7937,
+    "noise": 0.7484,
+    "soil": 0.5543,
+    "foliage": 0.5899
+  },
+  "drop_from_unperturbed": {
+    "uniform": 0.1736,
+    "noise": 0.2189,
+    "soil": 0.413,
+    "foliage": 0.3774
+  }
+}

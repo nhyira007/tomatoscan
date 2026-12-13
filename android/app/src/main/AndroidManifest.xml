@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      NOTE: android.permission.INTERNET is deliberately ABSENT.
+
+      This is the strongest possible demonstration of the "100% offline"
+      claim in Sec 3.7.4: the application is technically incapable of network
+      access. State this explicitly in Chapter 4 - it converts a design
+      intention into a verifiable property.
+    -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="true" />
+
+    <application
+        android:name=".TomatoScanApplication"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.TomatoScan">
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.TomatoScan.Splash">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Debug-only benchmark harness; excluded from release builds. -->
+        <activity
+            android:name=".benchmark.BenchmarkActivity"
+            android:exported="false" />
+    </application>
+</manifest>

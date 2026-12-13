@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_sheet"
+    android:paddingBottom="28dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp">
+
+        <View
+            android:layout_width="44dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/bg_grabber" />
+
+        <TextView
+            android:id="@+id/sheetUrgency"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_chip"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="7dp"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            tools:text="ACT NOW" />
+
+        <TextView
+            android:id="@+id/sheetTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textColor="@color/on_surface"
+            android:textSize="32sp"
+            android:textStyle="bold"
+            tools:text="Late Blight" />
+
+        <TextView
+            android:id="@+id/sheetCause"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/on_surface_variant"
+            android:textSize="15sp"
+            tools:text="Phytophthora infestans - a water mould." />
+
+        <TextView
+            android:id="@+id/headSymptoms"
+            style="@style/TextAppearance.TomatoScan.SectionHead"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/head_symptoms" />
+
+        <TextView
+            android:id="@+id/sheetSymptoms"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:lineSpacingExtra="6dp"
+            android:textColor="@color/on_surface"
+            android:textSize="15sp"
+            tools:text="• Large grey-green blotches" />
+
+        <TextView
+            style="@style/TextAppearance.TomatoScan.SectionHead"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/head_actions" />
+
+        <TextView
+            android:id="@+id/sheetActions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:lineSpacingExtra="6dp"
+            android:textColor="@color/on_surface"
+            android:textSize="15sp"
+            tools:text="• Act today" />
+
+        <TextView
+            style="@style/TextAppearance.TomatoScan.SectionHead"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/head_spread" />
+
+        <TextView
+            android:id="@+id/sheetSpread"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:lineSpacingExtra="4dp"
+            android:textColor="@color/on_surface"
+            android:textSize="15sp"
+            tools:text="Extremely fast in wet weather." />
+
+        <TextView
+            style="@style/TextAppearance.TomatoScan.SectionHead"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/head_all_classes" />
+
+        <LinearLayout
+            android:id="@+id/breakdownContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_warning"
+            android:padding="16dp"
+            android:lineSpacingExtra="3dp"
+            android:textColor="@color/on_surface_variant"
+            android:textSize="13sp"
+            android:text="@string/sheet_disclaimer" />
+    </LinearLayout>
+</ScrollView>

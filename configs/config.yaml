@@ -1,0 +1,76 @@
+# Central experiment configuration.
+# Every run reads this file. Never hard-code a hyperparameter in a script.
+
+data:
+  raw_dir: "data/raw/PlantVillage-Tomato"   # 10 class subdirectories
+  field_dir: "data/field"                   # Ghanaian field validation set (TEST ONLY)
+  manifest: "artifacts/splits.json"
+  image_size: 224
+  split: {train: 0.70, val: 0.15, test: 0.15}
+  seed: 42
+  classes:
+    - Tomato___Bacterial_spot
+    - Tomato___Early_blight
+    - Tomato___Late_blight
+    - Tomato___Leaf_Mold
+    - Tomato___Septoria_leaf_spot
+    - Tomato___Spider_mites_Two-spotted_spider_mite
+    - Tomato___Target_Spot
+    - Tomato___Tomato_mosaic_virus
+    - Tomato___Tomato_Yellow_Leaf_Curl_Virus
+    - Tomato___healthy
+
+augment:
+  hflip: true
+  vflip: true
+  rotation_deg: 30
+  brightness: 0.25
+  contrast: 0.20
+  saturation: 0.15
+  hue: 0.05
+  crop_scale_min: 0.8
+  blur_prob: 0.2
+
+  # Background replacement (Sec 3.4.3). Training split only.
+  #
+  # Composites the segmented leaf onto a substitute background drawn from a
+  # pool of real photographs, destroying the class-conditional relationship
+  # between background and label that Sec 2.6.3 documents. Masks come from the
+  # same segmentation the perturbation test uses, cached to disk by
+  # `python -m src.segmentation build-cache`.
+  #
+  # The pool contains ONLY photographs. The four substitutes used by the
+  # perturbation test are synthetic and are never placed in it; see the
+  # separation guard in src/backgrounds.py. Pooling them would make that test
+  # measure recall of a training condition instead of robustness.
+  background_replace:
+    enabled: false          # baseline runs leave this off
+    probability: 0.5
+    pool_dir: "data/backgrounds"
+    mask_cache_dir: "artifacts/masks"
+
+train:
+  batch_size: 32
+  stage1_epochs: 10
+  stage1_lr: 1.0e-3
+  stage2_epochs: 40
+  stage2_lr: 1.0e-5
+  unfreeze_fraction: 0.33      # top third of backbone
+  label_smoothing: 0.1
+  warmup_epochs: 3
+  early_stopping_patience: 8
+  class_weighting: true
+  seeds: [42, 1337, 2026]      # three runs per architecture
+
+optimize:
+  representative_samples: 400
+  qat_epochs: 10
+  qat_lr: 1.0e-5
+  prune_sparsities: [0.30, 0.50, 0.70]
+  prune_epochs: 10
+
+paths:
+  artifacts: "artifacts"
+  models: "artifacts/models"
+  tflite: "artifacts/tflite"
+  reports: "artifacts/reports"

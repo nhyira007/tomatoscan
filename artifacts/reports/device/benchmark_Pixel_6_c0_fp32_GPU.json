@@ -1,0 +1,32 @@
+﻿{
+  "device": "Google Pixel 6",
+  "soc": "Tensor",
+  "android_sdk": 37,
+  "abi": "arm64-v8a,armeabi-v7a,armeabi",
+  "total_ram_mb": 7605,
+  "warmup_runs": 10,
+  "measured_runs": 50,
+  "results": [
+    {
+      "model": "c0_fp32.tflite",
+      "delegate": "gpu",
+      "quantized": "false",
+      "threads": "4",
+      "warmup_runs": "10",
+      "measured_runs": "50",
+      "min_ms": "6.383138",
+      "median_ms": "6.979817",
+      "p90_ms": "7.488891",
+      "p95_ms": "7.624105",
+      "max_ms": "8.08313",
+      "mean_ms": "7.06931474685669",
+      "model_size_bytes": "8917840",
+      "load_time_ms": "506.65256",
+      "requested_delegate": "GPU",
+      "actual_delegate": "gpu",
+      "peak_memory_kb": 261953,
+      "memory_delta_kb": 130073,
+      "thermal_status": "moderate"
+    }
+  ]
+}

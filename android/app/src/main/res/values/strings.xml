@@ -1,0 +1,57 @@
+<resources>
+    <string name="app_name">TomatoScan</string>
+    <string name="back">Back</string>
+    <string name="capture">Freeze the result, or hold to save it</string>
+    <string name="loading_model">Warming up the model…</string>
+    <string name="camera_permission_needed">Camera access is needed to scan leaves.</string>
+    <string name="uncertain_result">Not sure</string>
+    <string name="uncertain_hint">Move closer, steady the phone, and let the leaf fill the frame.</string>
+    <string name="advisory_disclaimer">This is a guide, not a diagnosis. Confirm with an agricultural extension officer before treating.</string>
+    <string name="offline_badge">OFFLINE</string>
+
+    <!-- Home -->
+    <string name="home_headline">Know what is wrong with your tomato leaves.</string>
+    <string name="home_subhead">Ten diseases, identified in milliseconds on this phone. No internet, no data charges, no photos leaving your device.</string>
+    <string name="home_scan_title">Scan a leaf</string>
+    <string name="home_scan_body">Point your camera and hold steady</string>
+    <string name="home_upload_title">Upload</string>
+    <string name="home_upload_body">From your gallery</string>
+    <string name="home_history_title">History</string>
+    <string name="home_recent">Recent scans</string>
+    <string name="home_recent_empty">No scans saved yet.\nHold the shutter on a result to keep it.</string>
+    <string name="home_covers">What it can identify</string>
+    <string name="model_int8">INT8 · 2.6 MB</string>
+    <string name="model_fp32">FP32 · 8.5 MB</string>
+    <string name="home_model_head">Running on this device</string>
+    <string name="home_model_body">MobileNetV2 · %1$s · %2$s\n%3$s accuracy on 2,398 held-out test images\nRuns on the NNAPI accelerator, offline</string>
+
+    <plurals name="saved_count">
+        <item quantity="one">%d saved</item>
+        <item quantity="other">%d saved</item>
+    </plurals>
+
+    <!-- Out-of-distribution gate -->
+    <string name="no_leaf_title">Point at a leaf</string>
+    <string name="no_leaf_hint">Hold a tomato leaf inside the brackets. Fill the frame and keep it well lit.</string>
+
+    <!-- Gallery -->
+    <string name="pick_image">Choose a photo from your gallery</string>
+    <string name="close_still">Back to live camera</string>
+    <string name="from_gallery">FROM GALLERY</string>
+    <string name="could_not_open_image">That image could not be opened.</string>
+
+    <!-- Detail sheet -->
+    <string name="head_symptoms">Check these signs</string>
+    <string name="head_actions">What to do</string>
+    <string name="head_spread">How it spreads</string>
+    <string name="head_all_classes">What the model considered</string>
+    <string name="tap_for_advice">Tap for treatment advice</string>
+    <string name="sheet_disclaimer">General guidance for tomato growing, not validated for local conditions, varieties or seasons. No chemical products or rates are suggested here on purpose. Always confirm with an agricultural extension officer before treating.</string>
+
+    <!-- History -->
+    <string name="history_title">Scan history</string>
+    <string name="history_clear">CLEAR</string>
+    <string name="history_empty">No scans saved yet.\nHold the shutter button on a result to save it.</string>
+    <string name="open_history">Open scan history</string>
+    <string name="saved_toast">Saved to history</string>
+</resources>

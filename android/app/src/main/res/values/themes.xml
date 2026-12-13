@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Theme.TomatoScan is referenced by AndroidManifest.xml. -->
+<resources>
+
+    <!-- Launch theme. The system shows this window before the process is ready,
+         so a branded frame replaces the black flash on cold start. The icon
+         animation is held long enough to actually be seen. -->
+    <style name="Theme.TomatoScan.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/surface</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_leaf_animated</item>
+        <item name="windowSplashScreenAnimationDuration">900</item>
+        <item name="postSplashScreenTheme">@style/Theme.TomatoScan</item>
+    </style>
+
+    <style name="Theme.TomatoScan" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorOnPrimary">@color/on_accent</item>
+        <item name="colorSecondary">@color/primary</item>
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+
+        <!-- One typeface across every widget, including Material components. -->
+        <item name="android:fontFamily">@font/jakarta</item>
+        <item name="fontFamily">@font/jakarta</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.TomatoScan.Headline</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.TomatoScan.Body</item>
+    </style>
+
+    <!-- Material 3 gives FABs a rounded-square shape by default. A shutter
+         control reads as a circle, so override it back. -->
+    <style name="ShapeAppearance.TomatoScan.Fab" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="TextAppearance.TomatoScan.Headline" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">@font/jakarta</item>
+        <item name="fontFamily">@font/jakarta</item>
+    </style>
+
+    <style name="TextAppearance.TomatoScan.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/jakarta</item>
+        <item name="fontFamily">@font/jakarta</item>
+    </style>
+
+    <style name="TextAppearance.TomatoScan.SectionHead" parent="">
+        <item name="android:layout_marginTop">26dp</item>
+        <item name="android:layout_marginBottom">10dp</item>
+        <item name="android:fontFamily">@font/jakarta_bold</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.14</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/accent</item>
+    </style>
+
+    <!-- Display type. Tight tracking is what separates a designed headline from
+         a large default one. -->
+    <style name="TextAppearance.TomatoScan.Display" parent="">
+        <item name="android:fontFamily">@font/jakarta_extrabold</item>
+        <item name="android:textSize">34sp</item>
+        <item name="android:lineSpacingExtra">1dp</item>
+        <item name="android:letterSpacing">-0.035</item>
+        <item name="android:textColor">@color/on_surface</item>
+    </style>
+
+    <!-- Disease name: the single most important element on screen. -->
+    <style name="TextAppearance.TomatoScan.Result" parent="">
+        <item name="android:fontFamily">@font/jakarta_extrabold</item>
+        <item name="android:textSize">30sp</item>
+        <item name="android:letterSpacing">-0.03</item>
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+</resources>

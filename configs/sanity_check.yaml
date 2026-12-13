@@ -1,0 +1,61 @@
+# SANITY-CHECK config. NOT for real results.
+# Same data/paths as configs/config.yaml, but tiny epoch counts so we can
+# confirm the training pipeline runs end-to-end in minutes instead of hours.
+# Delete this file once the real experiments start, so it's never mistaken
+# for a results-bearing run.
+
+data:
+  raw_dir: "data/raw/PlantVillage-Tomato"
+  field_dir: "data/field"
+  manifest: "artifacts/splits.json"
+  image_size: 224
+  split: {train: 0.70, val: 0.15, test: 0.15}
+  seed: 42
+  classes:
+    - Tomato___Bacterial_spot
+    - Tomato___Early_blight
+    - Tomato___Late_blight
+    - Tomato___Leaf_Mold
+    - Tomato___Septoria_leaf_spot
+    - Tomato___Spider_mites_Two-spotted_spider_mite
+    - Tomato___Target_Spot
+    - Tomato___Tomato_mosaic_virus
+    - Tomato___Tomato_Yellow_Leaf_Curl_Virus
+    - Tomato___healthy
+
+augment:
+  hflip: true
+  vflip: true
+  rotation_deg: 30
+  brightness: 0.25
+  contrast: 0.20
+  saturation: 0.15
+  hue: 0.05
+  crop_scale_min: 0.8
+  blur_prob: 0.2
+
+train:
+  batch_size: 32
+  stage1_epochs: 1
+  stage1_lr: 1.0e-3
+  stage2_epochs: 1
+  stage2_lr: 1.0e-5
+  unfreeze_fraction: 0.33
+  label_smoothing: 0.1
+  warmup_epochs: 1
+  early_stopping_patience: 1
+  class_weighting: true
+  seeds: [42]
+
+optimize:
+  representative_samples: 400
+  qat_epochs: 10
+  qat_lr: 1.0e-5
+  prune_sparsities: [0.30, 0.50, 0.70]
+  prune_epochs: 10
+
+paths:
+  artifacts: "artifacts_sanity"
+  models: "artifacts_sanity/models"
+  tflite: "artifacts_sanity/tflite"
+  reports: "artifacts_sanity/reports"

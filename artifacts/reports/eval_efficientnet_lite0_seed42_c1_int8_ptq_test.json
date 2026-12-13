@@ -1,0 +1,289 @@
+{
+  "n": 2398,
+  "accuracy": 0.9687,
+  "accuracy_ci95": [
+    0.9616,
+    0.9754
+  ],
+  "macro_precision": 0.9643,
+  "macro_recall": 0.9681,
+  "macro_f1": 0.9661,
+  "cohen_kappa": 0.9644,
+  "expected_calibration_error": 0.1037,
+  "calibration_bins": [
+    {
+      "bin": "(0.0,0.1]",
+      "n": 0,
+      "avg_confidence": null,
+      "accuracy": null
+    },
+    {
+      "bin": "(0.1,0.2]",
+      "n": 1,
+      "avg_confidence": 0.1836,
+      "accuracy": 0.0
+    },
+    {
+      "bin": "(0.2,0.3]",
+      "n": 6,
+      "avg_confidence": 0.2852,
+      "accuracy": 0.6667
+    },
+    {
+      "bin": "(0.3,0.4]",
+      "n": 26,
+      "avg_confidence": 0.3661,
+      "accuracy": 0.3846
+    },
+    {
+      "bin": "(0.4,0.5]",
+      "n": 65,
+      "avg_confidence": 0.4567,
+      "accuracy": 0.6923
+    },
+    {
+      "bin": "(0.5,0.6]",
+      "n": 92,
+      "avg_confidence": 0.5495,
+      "accuracy": 0.8152
+    },
+    {
+      "bin": "(0.6,0.7]",
+      "n": 128,
+      "avg_confidence": 0.65,
+      "accuracy": 0.8906
+    },
+    {
+      "bin": "(0.7,0.8]",
+      "n": 201,
+      "avg_confidence": 0.7571,
+      "accuracy": 1.0
+    },
+    {
+      "bin": "(0.8,0.9]",
+      "n": 466,
+      "avg_confidence": 0.8565,
+      "accuracy": 0.9893
+    },
+    {
+      "bin": "(0.9,1.0]",
+      "n": 1413,
+      "avg_confidence": 0.9544,
+      "accuracy": 1.0
+    }
+  ],
+  "abstention": [
+    {
+      "threshold": 0.5,
+      "coverage": 0.96,
+      "accuracy_on_retained": 0.9839
+    },
+    {
+      "threshold": 0.6,
+      "coverage": 0.9208,
+      "accuracy_on_retained": 0.9914
+    },
+    {
+      "threshold": 0.7,
+      "coverage": 0.8674,
+      "accuracy_on_retained": 0.9976
+    },
+    {
+      "threshold": 0.8,
+      "coverage": 0.7836,
+      "accuracy_on_retained": 0.9973
+    },
+    {
+      "threshold": 0.9,
+      "coverage": 0.5892,
+      "accuracy_on_retained": 1.0
+    }
+  ],
+  "per_class": {
+    "Tomato___Bacterial_spot": {
+      "precision": 0.9719,
+      "recall": 0.9749,
+      "f1": 0.9734,
+      "support": 319
+    },
+    "Tomato___Early_blight": {
+      "precision": 0.902,
+      "recall": 0.92,
+      "f1": 0.9109,
+      "support": 150
+    },
+    "Tomato___Late_blight": {
+      "precision": 0.9856,
+      "recall": 0.9579,
+      "f1": 0.9715,
+      "support": 285
+    },
+    "Tomato___Leaf_Mold": {
+      "precision": 0.9859,
+      "recall": 0.979,
+      "f1": 0.9825,
+      "support": 143
+    },
+    "Tomato___Septoria_leaf_spot": {
+      "precision": 0.9923,
+      "recall": 0.9736,
+      "f1": 0.9829,
+      "support": 265
+    },
+    "Tomato___Spider_mites_Two-spotted_spider_mite": {
+      "precision": 0.9641,
+      "recall": 0.9603,
+      "f1": 0.9622,
+      "support": 252
+    },
+    "Tomato___Target_Spot": {
+      "precision": 0.9167,
+      "recall": 0.9429,
+      "f1": 0.9296,
+      "support": 210
+    },
+    "Tomato___Tomato_mosaic_virus": {
+      "precision": 0.9825,
+      "recall": 1.0,
+      "f1": 0.9912,
+      "support": 56
+    },
+    "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+      "precision": 0.9979,
+      "recall": 0.9813,
+      "f1": 0.9895,
+      "support": 481
+    },
+    "Tomato___healthy": {
+      "precision": 0.9438,
+      "recall": 0.9916,
+      "f1": 0.9671,
+      "support": 237
+    }
+  },
+  "confusion_matrix": [
+    [
+      311,
+      3,
+      2,
+      0,
+      0,
+      0,
+      3,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      138,
+      2,
+      1,
+      2,
+      0,
+      4,
+      0,
+      0,
+      3
+    ],
+    [
+      0,
+      10,
+      273,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2
+    ],
+    [
+      1,
+      0,
+      0,
+      140,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      1,
+      1,
+      0,
+      0,
+      258,
+      1,
+      3,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      242,
+      7,
+      1,
+      0,
+      2
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      0,
+      5,
+      198,
+      0,
+      0,
+      6
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      56,
+      0,
+      0
+    ],
+    [
+      7,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      472,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      235
+    ]
+  ],
+  "sklearn_report": "                                               precision    recall  f1-score   support\n\n                      Tomato___Bacterial_spot       0.97      0.97      0.97       319\n                        Tomato___Early_blight       0.90      0.92      0.91       150\n                         Tomato___Late_blight       0.99      0.96      0.97       285\n                           Tomato___Leaf_Mold       0.99      0.98      0.98       143\n                  Tomato___Septoria_leaf_spot       0.99      0.97      0.98       265\nTomato___Spider_mites_Two-spotted_spider_mite       0.96      0.96      0.96       252\n                         Tomato___Target_Spot       0.92      0.94      0.93       210\n                 Tomato___Tomato_mosaic_virus       0.98      1.00      0.99        56\n       Tomato___Tomato_Yellow_Leaf_Curl_Virus       1.00      0.98      0.99       481\n                             Tomato___healthy       0.94      0.99      0.97       237\n\n                                     accuracy                           0.97      2398\n                                    macro avg       0.96      0.97      0.97      2398\n                                 weighted avg       0.97      0.97      0.97      2398\n",
+  "model": "artifacts/tflite/efficientnet_lite0_seed42/c1_int8_ptq.tflite",
+  "split": "test"
+}

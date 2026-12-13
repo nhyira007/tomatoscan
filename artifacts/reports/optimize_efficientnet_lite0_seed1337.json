@@ -1,0 +1,39 @@
+{
+  "architecture": "efficientnet_lite0",
+  "seed": 1337,
+  "configs": {
+    "c0_fp32": {
+      "path": "artifacts\\tflite\\efficientnet_lite0_seed1337\\c0_fp32.tflite",
+      "size_bytes": 13493388,
+      "size_mb": 12.868,
+      "verification": {
+        "samples": 500,
+        "top1_agreement": 1.0,
+        "max_abs_output_diff": 3e-06
+      }
+    },
+    "c1_int8_ptq": {
+      "path": "artifacts\\tflite\\efficientnet_lite0_seed1337\\c1_int8_ptq.tflite",
+      "size_bytes": 3977520,
+      "size_mb": 3.793,
+      "quantization": {
+        "tensor_dtype_counts": {
+          "int8": 130,
+          "int32": 56
+        },
+        "input_dtype": "int8",
+        "output_dtype": "int8",
+        "input_quantization": [
+          0.01865844801068306,
+          -14.0
+        ],
+        "fully_integer": true
+      },
+      "verification": {
+        "samples": 500,
+        "top1_agreement": 0.992,
+        "max_abs_output_diff": 0.190988
+      }
+    }
+  }
+}

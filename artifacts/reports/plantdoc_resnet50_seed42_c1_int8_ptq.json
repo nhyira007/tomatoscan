@@ -1,0 +1,54 @@
+{
+  "model": "artifacts/tflite/resnet50_seed42/c1_int8_ptq.tflite",
+  "architecture": "resnet50",
+  "dataset": "PlantDoc tomato subset",
+  "n": 726,
+  "n_unreadable": 0,
+  "classes_covered": 9,
+  "classes_absent": [
+    "Tomato___Target_Spot"
+  ],
+  "accuracy": 0.2534,
+  "macro_recall": 0.2059,
+  "mean_confidence": 0.6096,
+  "mean_confidence_when_correct": 0.6844,
+  "mean_confidence_when_wrong": 0.5842,
+  "per_class": {
+    "Tomato___Bacterial_spot": {
+      "n": 105,
+      "recall": 0.0571
+    },
+    "Tomato___Early_blight": {
+      "n": 84,
+      "recall": 0.7738
+    },
+    "Tomato___Late_blight": {
+      "n": 110,
+      "recall": 0.5818
+    },
+    "Tomato___Leaf_Mold": {
+      "n": 85,
+      "recall": 0.0235
+    },
+    "Tomato___Septoria_leaf_spot": {
+      "n": 149,
+      "recall": 0.2215
+    },
+    "Tomato___Spider_mites_Two-spotted_spider_mite": {
+      "n": 2,
+      "recall": 0.0
+    },
+    "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+      "n": 75,
+      "recall": 0.1467
+    },
+    "Tomato___Tomato_mosaic_virus": {
+      "n": 54,
+      "recall": 0.0
+    },
+    "Tomato___healthy": {
+      "n": 62,
+      "recall": 0.0484
+    }
+  }
+}

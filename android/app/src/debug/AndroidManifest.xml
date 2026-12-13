@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Debug-variant overlay.
+
+  BenchmarkActivity is declared non-exported in the main manifest, which is
+  correct for a released application but prevents adb from launching it, so the
+  Section 3.9 benchmark cannot be triggered without a UI entry point.
+
+  This overlay exports it for debug builds only. Release builds merge the main
+  manifest unchanged and the activity remains unreachable from outside the app.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <activity
+            android:name=".benchmark.BenchmarkActivity"
+            android:exported="true"
+            tools:replace="android:exported" />
+    </application>
+</manifest>

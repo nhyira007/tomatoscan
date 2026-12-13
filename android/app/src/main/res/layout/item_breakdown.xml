@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One class in the full ten-way probability breakdown. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingVertical="7dp">
+
+    <TextView
+        android:id="@+id/rowName"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textColor="@color/on_surface_variant"
+        android:textSize="14sp"
+        tools:text="Bacterial Spot" />
+
+    <ProgressBar
+        android:id="@+id/rowBar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="110dp"
+        android:layout_height="7dp"
+        android:layout_marginHorizontal="12dp"
+        android:max="100"
+        android:progressDrawable="@drawable/progress_confidence" />
+
+    <TextView
+        android:id="@+id/rowPct"
+        android:layout_width="46dp"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:fontFamily="monospace"
+        android:textColor="@color/on_surface_variant"
+        android:textSize="13sp"
+        tools:text="94%" />
+</LinearLayout>

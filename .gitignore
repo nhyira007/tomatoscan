@@ -1,0 +1,103 @@
+# ---------------------------------------------------------------------------
+# Datasets
+# ---------------------------------------------------------------------------
+# PlantVillage, PlantDoc, the field set and the background pool are all
+# redistributable only under their own licences, and together run to ~570 MB.
+# artifacts/splits.json records exactly which file went into which split, so the
+# experiments remain reproducible without the images being committed.
+data/
+
+# ---------------------------------------------------------------------------
+# Trained models and conversion artefacts
+# ---------------------------------------------------------------------------
+# ~2.4 GB of Keras checkpoints and TFLite conversions. Regenerate with
+# `python -m src.train` followed by `python -m src.optimize`.
+*.keras
+*.h5
+*.hdf5
+*.tflite
+*.pb
+*.ckpt
+*.pt
+*.pth
+*.onnx
+saved_model/
+artifacts/models/
+artifacts/tflite/
+
+# Segmentation mask cache (~49 MB, derived). Rebuild with:
+#   python -m src.segmentation build-cache --split train
+artifacts/masks/
+
+# Throwaway output from pipeline smoke tests.
+artifacts_sanity/
+
+# ---------------------------------------------------------------------------
+# Android
+# ---------------------------------------------------------------------------
+# Source is tracked; build output, machine-specific config and signing material
+# are not. The app expects its two .tflite assets under
+# android/app/src/main/assets/ - see android/assets_README.md for how to
+# generate them, since they are excluded above.
+build/
+.gradle/
+.cxx/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+*.p12
+*.pepk
+
+# ---------------------------------------------------------------------------
+# Thesis manuscript
+# ---------------------------------------------------------------------------
+# The written thesis is not part of the software record and is not published
+# here.
+*.docx
+*.doc
+*.odt
+~$*
+
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ---------------------------------------------------------------------------
+# Local run logs
+# ---------------------------------------------------------------------------
+# stdout/stderr captured from long local runs - machine-specific and noisy.
+# TensorBoard event files under artifacts/logs/ ARE tracked; they do not match
+# these patterns.
+*.log
+*.err.log
+bench_logcat.txt
+
+# ---------------------------------------------------------------------------
+# Loose development screenshots
+# ---------------------------------------------------------------------------
+# Phone and UI captures taken while iterating on the app. Not referenced by any
+# document here. Figures that belong to the record live in artifacts/reports/.
+/home*.png
+/phone_screen*.png
+/WIN_*.jpg
+
+# ---------------------------------------------------------------------------
+# Editor / OS
+# ---------------------------------------------------------------------------
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini

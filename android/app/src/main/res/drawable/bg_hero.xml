@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Primary call to action. The green wash marks it as the one thing to press. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="30dp" />
+    <gradient
+        android:angle="135"
+        android:startColor="#1F00E5A0"
+        android:centerColor="#14009E6E"
+        android:endColor="#0A2E7D32"
+        android:type="linear" />
+    <stroke android:width="1dp" android:color="#3300E5A0" />
+</shape>

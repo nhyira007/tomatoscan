@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Palette for outdoor use in bright sunlight (Sec 3.7.4).
+
+  Dark-first: the result surface sits over a camera feed, and dark ground with
+  white text survives direct sun far better than a light card, which reflects.
+  Severity colours stay distinguishable for red-green colour blindness (green /
+  amber / magenta-red) and are never the only carrier of meaning.
+-->
+<resources>
+    <!-- Brand -->
+    <color name="primary">#2E7D32</color>
+    <color name="primary_dark">#1B5E20</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="accent">#00E5A0</color>
+    <color name="accent_dim">#00A876</color>
+    <color name="on_accent">#00201A</color>
+
+    <!-- Surfaces: near-black with a green cast, so the app reads as one object -->
+    <color name="surface">#080B0A</color>
+    <color name="surface_raised">#121715</color>
+    <color name="surface_card">#171E1B</color>
+    <color name="scrim_card">#F0121614</color>
+    <color name="hairline">#1FFFFFFF</color>
+
+    <color name="on_surface">#FFFFFF</color>
+    <color name="on_surface_variant">#B4C2BC</color>
+    <color name="on_surface_faint">#71827B</color>
+    <color name="track">#26FFFFFF</color>
+
+    <!-- Severity -->
+    <color name="sev_healthy">#00E676</color>
+    <color name="sev_moderate">#FFB300</color>
+    <color name="sev_severe">#FF4081</color>
+    <color name="sev_unknown">#78909C</color>
+
+    <color name="focus_frame">#FFFFFF</color>
+</resources>

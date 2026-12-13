@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Accessible UI (Sec 3.7.4): large touch targets, high contrast, icon-led,
+  minimal text. Intended for outdoor use in bright sunlight by users who may
+  have limited literacy in English.
+
+  Layout rationale:
+   * Full-bleed camera with a corner-bracket reticle marking the centre square.
+     That square is exactly the region ImagePreprocessor crops and classifies,
+     so the viewfinder does not overstate what the model sees.
+   * Results sit on a near-opaque dark card over the feed. Dark-on-camera with
+     white text survives direct sunlight better than a light card, which
+     reflects.
+   * Severity is carried by BOTH a colour bar and the written disease name, so
+     the interface never depends on colour discrimination alone.
+   * stillImage sits above the preview and is shown only while a gallery photo
+     is under review, so the same result card serves both input paths.
+-->
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface">
+
+    <androidx.camera.view.PreviewView
+        android:id="@+id/previewView"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Gallery photo under review; hidden during live camera use. -->
+    <ImageView
+        android:id="@+id/stillImage"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="#000000"
+        android:scaleType="centerCrop"
+        android:visibility="gone"
+        android:contentDescription="@string/pick_image"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        tools:visibility="gone" />
+
+    <View
+        android:layout_width="0dp"
+        android:layout_height="190dp"
+        android:background="@drawable/scrim_top"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <ImageView
+        android:id="@+id/backButton"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginTop="14dp"
+        android:layout_marginStart="14dp"
+        android:background="@drawable/bg_circle_glass"
+        android:padding="11dp"
+        android:src="@drawable/ic_back"
+        android:contentDescription="@string/back"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <TextView
+        android:id="@+id/titleText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:layout_marginStart="12dp"
+        android:text="@string/app_name"
+        android:textColor="@color/on_surface"
+        android:textSize="21sp"
+        android:textStyle="bold"
+        android:shadowColor="#80000000"
+        android:shadowDx="0"
+        android:shadowDy="1"
+        android:shadowRadius="6"
+        app:layout_constraintTop_toTopOf="@id/backButton"
+        app:layout_constraintBottom_toBottomOf="@id/backButton"
+        app:layout_constraintStart_toEndOf="@id/backButton" />
+
+    <ImageView
+        android:id="@+id/historyButton"
+        android:layout_width="54dp"
+        android:layout_height="54dp"
+        android:layout_marginEnd="34dp"
+        android:background="@drawable/bg_circle_glass"
+        android:padding="15dp"
+        android:src="@drawable/ic_history"
+        android:contentDescription="@string/open_history"
+        app:layout_constraintTop_toTopOf="@id/captureButton"
+        app:layout_constraintBottom_toBottomOf="@id/captureButton"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Which compression configuration is live, so a demo is never ambiguous. -->
+    <TextView
+        android:id="@+id/modelBadge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:layout_marginEnd="20dp"
+        android:background="@drawable/bg_chip"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="6dp"
+        android:fontFamily="monospace"
+        android:textColor="@color/on_surface_variant"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        tools:text="INT8"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <TextView
+        android:id="@+id/offlineBadge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:background="@drawable/bg_chip"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="6dp"
+        android:text="@string/offline_badge"
+        android:textColor="@color/accent"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        app:layout_constraintTop_toTopOf="@id/modelBadge"
+        app:layout_constraintBottom_toBottomOf="@id/modelBadge"
+        app:layout_constraintEnd_toStartOf="@id/modelBadge" />
+
+    <!-- Reticle marks the centre square that is actually classified.
+         Tinted at runtime: neutral while searching, severity colour on a hit. -->
+    <ImageView
+        android:id="@+id/focusFrame"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_margin="44dp"
+        android:src="@drawable/bg_focus_frame"
+        android:contentDescription="@null"
+        app:layout_constraintDimensionRatio="1:1"
+        app:layout_constraintTop_toBottomOf="@id/titleText"
+        app:layout_constraintBottom_toTopOf="@id/resultCard"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/resultCard"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="14dp"
+        android:layout_marginBottom="14dp"
+        app:cardBackgroundColor="@color/scrim_card"
+        app:cardCornerRadius="30dp"
+        app:cardElevation="14dp"
+        app:strokeColor="#1FFFFFFF"
+        app:strokeWidth="1dp"
+        app:layout_constraintBottom_toTopOf="@id/captureButton"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:padding="20dp">
+
+            <!-- Severity accent. Colour set at runtime; never the sole carrier
+                 of meaning - the disease name sits right beside it. -->
+            <View
+                android:id="@+id/severityBar"
+                android:layout_width="6dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="16dp"
+                android:background="@color/sev_unknown" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/sourceBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:background="@drawable/bg_chip"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:textColor="@color/on_surface_variant"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    tools:text="FROM GALLERY"
+                    tools:visibility="visible" />
+
+                <TextView
+                    android:id="@+id/resultLabel"
+                    style="@style/TextAppearance.TomatoScan.Result"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    tools:text="Early Blight" />
+
+                <LinearLayout
+                    android:id="@+id/confidenceRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="14dp">
+
+                    <ProgressBar
+                        android:id="@+id/confidenceBar"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="10dp"
+                        android:max="100"
+                        android:progressDrawable="@drawable/progress_confidence" />
+
+                    <TextView
+                        android:id="@+id/confidenceText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:minWidth="58dp"
+                        android:gravity="end"
+                        android:textColor="@color/on_surface"
+                        android:textSize="20sp"
+                        android:textStyle="bold"
+                        tools:text="94%" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/runnerUpText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:lineSpacingExtra="3dp"
+                    android:textColor="@color/on_surface_variant"
+                    android:textSize="14sp"
+                    tools:text="Target Spot   3%\nSeptoria Leaf Spot   1%" />
+
+                <TextView
+                    android:id="@+id/statusText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingExtra="2dp"
+                    android:textColor="@color/on_surface_variant"
+                    android:textSize="14sp"
+                    tools:text="Hold a tomato leaf inside the brackets." />
+
+                <TextView
+                    android:id="@+id/latencyText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_chip"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="6dp"
+                    android:textColor="@color/on_surface_variant"
+                    android:textSize="11sp"
+                    android:fontFamily="monospace"
+                    tools:text="3 ms · nnapi · H 0.21" />
+
+                <TextView
+                    android:id="@+id/adviceHint"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/tap_for_advice"
+                    android:textColor="@color/accent"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <!-- Required framing: this is a decision aid, not a diagnosis. -->
+                <TextView
+                    android:id="@+id/disclaimerText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:textSize="12sp"
+                    android:lineSpacingExtra="2dp"
+                    android:textColor="@color/on_surface_faint"
+                    android:text="@string/advisory_disclaimer" />
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Gallery picker -->
+    <ImageView
+        android:id="@+id/galleryButton"
+        android:layout_width="54dp"
+        android:layout_height="54dp"
+        android:layout_marginStart="34dp"
+        android:background="@drawable/bg_circle_glass"
+        android:padding="15dp"
+        android:src="@drawable/ic_gallery"
+        android:contentDescription="@string/pick_image"
+        app:layout_constraintTop_toTopOf="@id/captureButton"
+        app:layout_constraintBottom_toBottomOf="@id/captureButton"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/captureButton"
+        android:layout_width="78dp"
+        android:layout_height="78dp"
+        android:layout_marginBottom="26dp"
+        android:contentDescription="@string/capture"
+        app:backgroundTint="@color/accent"
+        app:tint="#00201A"
+        app:elevation="10dp"
+        app:maxImageSize="34dp"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.TomatoScan.Fab"
+        app:srcCompat="@drawable/ic_camera"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Exits still-image review; hidden during live camera use. -->
+    <ImageView
+        android:id="@+id/closeStillButton"
+        android:layout_width="54dp"
+        android:layout_height="54dp"
+        android:layout_marginEnd="34dp"
+        android:background="@drawable/bg_circle_glass"
+        android:padding="15dp"
+        android:src="@drawable/ic_close"
+        android:visibility="gone"
+        android:contentDescription="@string/close_still"
+        app:layout_constraintTop_toTopOf="@id/captureButton"
+        app:layout_constraintBottom_toBottomOf="@id/captureButton"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

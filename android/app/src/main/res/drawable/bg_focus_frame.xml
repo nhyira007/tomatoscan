@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Viewfinder reticle: four corner brackets rather than a full rectangle.
+  Corners mark the crop region without occluding the leaf being inspected.
+
+  This square IS the region handed to the model: ImagePreprocessor centre-crops
+  the frame to a square before resizing to 224x224, so what the brackets enclose
+  is exactly what gets classified.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="240dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+
+    <path
+        android:pathData="M6,30 L6,15 Q6,6 15,6 L30,6"
+        android:strokeColor="@color/focus_frame"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M70,6 L85,6 Q94,6 94,15 L94,30"
+        android:strokeColor="@color/focus_frame"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M94,70 L94,85 Q94,94 85,94 L70,94"
+        android:strokeColor="@color/focus_frame"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M30,94 L15,94 Q6,94 6,85 L6,70"
+        android:strokeColor="@color/focus_frame"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
