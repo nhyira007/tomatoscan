@@ -8,18 +8,25 @@ package gh.ug.tomatoscan.domain
  * follows the name, so each class carries symptoms to confirm against, an
  * urgency band, and concrete actions.
  *
+ * Provenance of the text:
+ *   The symptom descriptions and cultural recommendations were checked against
+ *   published extension sources in December 2026.
+ *
  * Scope of the advice, deliberately:
  *   Cultural and sanitary practice only - removal, spacing, irrigation, hygiene,
- *   rotation. NO chemical products, rates or schedules. Those depend on local
- *   registration, resistance status, pre-harvest intervals and what the farmer
- *   can actually buy, and getting them wrong causes real harm. Every entry ends
- *   at the same place: confirm with an agricultural extension officer.
+ *   rotation. Chemical advice is limited to a referral: every disease entry ends
+ *   by pointing the farmer at the district MoFA extension officer and at
+ *   EPA-registered products used according to the label. No product, rate or
+ *   schedule is named here. Those depend on local registration, resistance
+ *   status, pre-harvest intervals and what the farmer can actually buy, and
+ *   getting them wrong causes real harm.
  *
- * The guidance is generic to tomato agronomy and is NOT specific to Ghanaian
- * growing conditions, varieties, or seasons. Before this reaches real users it
- * should be reviewed by an agronomist at the University of Ghana and adapted -
- * treat the current text as a placeholder of the right shape, not as validated
- * extension material.
+ * Review status, stated plainly:
+ *   NOT yet reviewed by an agronomist. The guidance is generic to tomato
+ *   agronomy and is not specific to Ghanaian conditions, varieties or seasons.
+ *   Before this reaches real users it should be reviewed by an agronomist at
+ *   the University of Ghana and adapted - treat the current text as being of
+ *   the right shape, not as validated extension material.
  */
 object DiseaseInfo {
 
@@ -38,6 +45,20 @@ object DiseaseInfo {
         val actions: List<String>,
         val spreads: String
     )
+
+    /**
+     * Closing action on every disease entry, and the sole action on the
+     * fallback entry.
+     *
+     * Held as one constant rather than retyped per entry so the nine entries
+     * cannot drift apart: this is the only place in the app that touches the
+     * subject of pesticides, and two slightly different versions of it would be
+     * a licensing and safety problem, not a style problem.
+     */
+    private const val EXTENSION_REFERRAL =
+        "If you think a spray is needed, ask the agricultural extension " +
+        "officer at your district MoFA office. Use only pesticides " +
+        "registered by the EPA and follow the label."
 
     private val HEALTHY = Entry(
         name = "Healthy",
@@ -69,7 +90,8 @@ object DiseaseInfo {
                 "Remove badly spotted leaves and take them off the plot",
                 "Stop overhead watering - splashing water carries it plant to plant",
                 "Do not handle or harvest while the plants are wet",
-                "Use clean, certified seed next season and rotate away from tomato, pepper and eggplant"
+                "Use clean, certified seed next season and rotate away from tomato, pepper and eggplant",
+                EXTENSION_REFERRAL
             ),
             spreads = "Fast in wet weather, by splashing water and by hands and tools."
         ),
@@ -87,7 +109,8 @@ object DiseaseInfo {
                 "Pick off affected lower leaves and remove them from the plot",
                 "Mulch the soil so rain cannot splash spores upward",
                 "Stake plants and thin crowded growth to help leaves dry",
-                "Rotate out of tomato ground for two to three seasons"
+                "Rotate out of tomato ground for at least two years",
+                EXTENSION_REFERRAL
             ),
             spreads = "Steadily, from soil and old crop debris upward onto the plant."
         ),
@@ -106,7 +129,7 @@ object DiseaseInfo {
                 "Pull out severely affected plants; burn or bury them deeply",
                 "Do NOT compost the material and do not leave it at the field edge",
                 "Warn neighbouring farmers - it moves between plots on the wind",
-                "Contact an extension officer immediately"
+                EXTENSION_REFERRAL
             ),
             spreads = "Extremely fast. Cool, wet, humid weather can destroy a crop in days."
         ),
@@ -124,7 +147,8 @@ object DiseaseInfo {
                 "Open up ventilation - this disease is driven by trapped humid air",
                 "Widen spacing and prune lower leaves so air can move",
                 "Water in the morning at the base, never in the evening",
-                "Remove affected leaves and take them off the plot"
+                "Remove affected leaves and take them off the plot",
+                EXTENSION_REFERRAL
             ),
             spreads = "Wherever humidity stays high, especially in enclosed growing."
         ),
@@ -142,7 +166,8 @@ object DiseaseInfo {
                 "Strip the worst lower leaves and remove them from the field",
                 "Mulch to block soil splash",
                 "Water at the base only",
-                "Clear all crop debris at the end of the season and rotate"
+                "Clear all crop debris at the end of the season and rotate",
+                EXTENSION_REFERRAL
             ),
             spreads = "By splashing water from infected soil and leaf litter."
         ),
@@ -161,7 +186,8 @@ object DiseaseInfo {
                 "Check leaf undersides - the mites themselves are barely visible",
                 "Spray undersides forcefully with plain water to knock them off",
                 "Raise humidity and settle dust around the plants",
-                "Avoid broad-spectrum insecticides: they kill the predatory mites that control this pest and make outbreaks worse"
+                "Avoid broad-spectrum insecticides: they kill the predatory mites that control this pest and make outbreaks worse",
+                EXTENSION_REFERRAL
             ),
             spreads = "Explosively in hot dry weather; carried on clothing and tools."
         ),
@@ -179,7 +205,8 @@ object DiseaseInfo {
                 "Remove affected leaves and fruit from the plot",
                 "Improve spacing and airflow between plants",
                 "Clear crop debris thoroughly after harvest",
-                "Rotate away from tomato ground"
+                "Rotate away from tomato ground",
+                EXTENSION_REFERRAL
             ),
             spreads = "In warm humid weather, from debris and by splash."
         ),
@@ -197,7 +224,8 @@ object DiseaseInfo {
                 "Remove infected plants - they will not recover and act as a source",
                 "Wash hands and disinfect tools before touching healthy plants",
                 "Do not use tobacco near the plot, and wash hands after if you do - the related tobacco virus transmits this way",
-                "Choose resistant varieties and clean seed next season"
+                "Choose resistant varieties and clean seed next season",
+                EXTENSION_REFERRAL
             ),
             spreads = "By touch: hands, tools, clothing. Extremely stable and long-lived on surfaces."
         ),
@@ -216,9 +244,9 @@ object DiseaseInfo {
                 "Control whitefly: check leaf undersides, consider yellow sticky traps",
                 "Reflective or silver mulch deters whitefly landing",
                 "Plant resistant varieties - the most effective long-term control",
-                "Contact an extension officer: this needs an area-wide response, not one plot"
+                EXTENSION_REFERRAL
             ),
-            spreads = "By whitefly. One insect can infect a plant in minutes of feeding."
+            spreads = "By whitefly. A few whiteflies can spread it quickly through a field."
         )
     )
 
@@ -231,7 +259,7 @@ object DiseaseInfo {
                 cause = "No guidance recorded for this class.",
                 urgency = Urgency.MONITOR,
                 symptoms = emptyList(),
-                actions = listOf("Confirm with an agricultural extension officer."),
+                actions = listOf(EXTENSION_REFERRAL),
                 spreads = "Unknown."
             )
     }

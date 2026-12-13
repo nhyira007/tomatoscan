@@ -82,6 +82,7 @@ __pycache__/
 *.log
 *.err.log
 bench_logcat.txt
+push.out
 
 # ---------------------------------------------------------------------------
 # Loose development screenshots

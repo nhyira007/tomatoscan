@@ -125,6 +125,74 @@ def fetch() -> None:
     print(f"\nnot represented in PlantDoc: {', '.join(UNCOVERED)}")
 
 
+# --------------------------------------------------------------------------- #
+# Non-tomato leaves, for the LeafGate evaluation (Sec 3.7.4)
+# --------------------------------------------------------------------------- #
+DEST_NONTOMATO = Path("data/plantdoc-nontomato")
+
+
+def fetch_nontomato() -> None:
+    """
+    Download every PlantDoc class that is NOT tomato.
+
+    These are the hardest honest negatives available for the LeafGate colour
+    check: real field photographs of green leaves that are not tomato. A gate
+    that keys on foliage colour should accept them - it has no way not to - and
+    quantifying that is the point. Rejecting a wall says little; failing to
+    reject an apple leaf is what tells you the gate cannot stand in for a
+    "not a tomato leaf" class.
+
+    Any directory whose name mentions tomato is excluded, not just the nine in
+    CLASS_MAP, so that a PlantDoc class this study does not map onto cannot
+    leak into the negative set and be scored as a non-tomato leaf.
+    """
+    DEST_NONTOMATO.mkdir(parents=True, exist_ok=True)
+    total = skipped = 0
+
+    for split in ("train", "test"):
+        try:
+            listing = json.loads(_get(f"{API}/{split}"))
+        except Exception as exc:                          # noqa: BLE001
+            print(f"  [warn] listing {split}: {exc}", flush=True)
+            continue
+
+        classes = [e["name"] for e in listing if e.get("type") == "dir"]
+        non_tomato = [c for c in classes if "tomato" not in c.lower()]
+        print(f"[{split}] {len(non_tomato)} non-tomato classes "
+              f"of {len(classes)}", flush=True)
+
+        for cls in non_tomato:
+            quoted = urllib.parse.quote(cls)
+            try:
+                files = json.loads(_get(f"{API}/{split}/{quoted}"))
+            except Exception as exc:                      # noqa: BLE001
+                print(f"  [warn] {split}/{cls}: {exc}", flush=True)
+                continue
+
+            out_dir = DEST_NONTOMATO / cls.replace(" ", "_")
+            out_dir.mkdir(parents=True, exist_ok=True)
+            got = 0
+            for entry in files:
+                if entry.get("type") != "file":
+                    continue
+                target = out_dir / f"{split}_{entry['name']}"
+                if target.exists() and target.stat().st_size > 0:
+                    skipped += 1
+                    continue
+                url = f"{RAW}/{split}/{quoted}/{urllib.parse.quote(entry['name'])}"
+                try:
+                    target.write_bytes(_get(url))
+                    got += 1
+                    total += 1
+                except Exception:                         # noqa: BLE001
+                    pass
+            print(f"  {split}/{cls}: +{got}", flush=True)
+
+    print(f"\ndownloaded {total}, already present {skipped}")
+    n = sum(1 for _ in DEST_NONTOMATO.rglob("*") if _.is_file())
+    print(f"non-tomato pool: {n} images in {DEST_NONTOMATO}")
+
+
 def evaluate(model_path: str, arch: str, cfg: dict) -> dict:
     """
     Evaluate a .tflite artefact on the PlantDoc tomato subset.
@@ -208,7 +276,7 @@ def evaluate(model_path: str, arch: str, cfg: dict) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["fetch", "eval"])
+    ap.add_argument("command", choices=["fetch", "fetch-nontomato", "eval"])
     ap.add_argument("--model")
     ap.add_argument("--arch", default="mobilenetv2")
     ap.add_argument("--config", default="configs/config.yaml")
@@ -216,6 +284,10 @@ def main() -> None:
 
     if args.command == "fetch":
         fetch()
+        return
+
+    if args.command == "fetch-nontomato":
+        fetch_nontomato()
         return
 
     cfg = load_config(args.config)
