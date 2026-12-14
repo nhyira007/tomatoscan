@@ -39,3 +39,10 @@ Recorded in: data/raw/NOT_TOMATO_SOURCE.md.
 Per the updated brief: seeds 42 and 1337 converted and evaluated immediately for
 Friday; seed 2026 added when its training finishes. Means should be read as
 two-seed means until then and are labelled as such in the report.
+
+## 6. Phone benchmarks skipped for tonight
+`adb devices` listed nothing attached at 01:45 on 14 December. Per the user's
+instruction ("If the S24 Ultra is not connected, skip it and do everything
+else"), item 3 is not started. The Pixel 6 results are untouched. Nothing about
+the benchmark protocol has been changed, so item 3 can run unmodified once a
+phone is plugged in.
