@@ -28,6 +28,16 @@ COMPLETE_BGAUG = [42, 1337]
 CONFIGS = [("c0_fp32", "FP32"), ("c1_int8_ptq", "INT8")]
 BACKGROUNDS = ["uniform", "noise", "soil", "foliage"]
 
+# Seed 2026's bgaug arm was evaluated from an epoch-27 checkpoint while the full
+# rerun was queued. Pipeline C archived those files to
+# artifacts/reports/interrupted_epoch27/, whose README states plainly that
+# nothing in it is to be quoted as a result, so this script deliberately does
+# not read from there. The cells stay empty and say why.
+INTERIM_NOTE = (
+    "rerun in progress; epoch-27 numbers archived under "
+    "artifacts/reports/interrupted_epoch27/ and not quoted"
+)
+
 
 def load(name: str):
     path = REPORTS / name
@@ -177,7 +187,7 @@ def section_plantvillage(pv, lines):
         for cfg, label in CONFIGS:
             b = pv.get(("baseline", seed, cfg), {})
             g = pv.get(("bgaug", seed, cfg), {})
-            note = "" if seed in COMPLETE_BGAUG else "bgaug is interim (epoch 27)"
+            note = "" if seed in COMPLETE_BGAUG else INTERIM_NOTE
             lines.append(
                 f"| {seed} | {label} | {pct(b.get('accuracy'))} | {pct(g.get('accuracy'))} "
                 f"| {num(b.get('macro_f1'))} | {num(g.get('macro_f1'))} | {note} |"
@@ -226,7 +236,7 @@ def section_perturb(pb, lines):
         for cfg, label in CONFIGS:
             b = pb.get(("baseline", seed, cfg), {}).get("worst_drop")
             g = pb.get(("bgaug", seed, cfg), {}).get("worst_drop")
-            note = "" if seed in COMPLETE_BGAUG else "bgaug is interim (epoch 27)"
+            note = "" if seed in COMPLETE_BGAUG else INTERIM_NOTE
             lines.append(
                 f"| {seed} | {label} | {pct(b)} | {pct(g)} | {note} |"
             )
@@ -257,7 +267,7 @@ def section_plantdoc(pd, lines):
         for cfg, label in CONFIGS:
             b = pd.get(("baseline", seed, cfg), {}).get("accuracy")
             g = pd.get(("bgaug", seed, cfg), {}).get("accuracy")
-            note = "" if seed in COMPLETE_BGAUG else "bgaug is interim (epoch 27)"
+            note = "" if seed in COMPLETE_BGAUG else INTERIM_NOTE
             lines.append(f"| {seed} | {label} | {pct(b)} | {pct(g)} | {note} |")
     lines.append("")
 
@@ -320,7 +330,7 @@ def section_leafgate(lg, lines):
         if not d:
             continue
         shown = [s["app_order_outcome_pct"]["shown_a_disease_name"] for s in d["sets"]]
-        note = "" if seed in COMPLETE_BGAUG else "interim (epoch 27)"
+        note = "" if seed in COMPLETE_BGAUG else INTERIM_NOTE
         lines.append(
             f"| {seed} | " + " | ".join(f"{v:.2f}" for v in shown) + f" | {note} |"
         )

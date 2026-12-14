@@ -33,8 +33,8 @@ Matched mean over seeds 42, 1337 (the bgaug runs that completed 40 epochs), foll
 | 42 | INT8 | 95.12 | 93.29 | 0.9441 | 0.9201 |  |
 | 1337 | FP32 | 96.41 | 93.58 | 0.9608 | 0.9257 |  |
 | 1337 | INT8 | 95.00 | 92.95 | 0.9406 | 0.9165 |  |
-| 2026 | FP32 | 95.95 | 93.20 | 0.9575 | 0.9229 | bgaug is interim (epoch 27) |
-| 2026 | INT8 | 95.54 | 91.87 | 0.9485 | 0.9060 | bgaug is interim (epoch 27) |
+| 2026 | FP32 | 95.95 | n/a | 0.9575 | n/a | rerun in progress; epoch-27 numbers archived under artifacts/reports/interrupted_epoch27/ and not quoted |
+| 2026 | INT8 | 95.54 | n/a | 0.9485 | n/a | rerun in progress; epoch-27 numbers archived under artifacts/reports/interrupted_epoch27/ and not quoted |
 
 ## 2. Background perturbation (four replacement backgrounds)
 
@@ -55,8 +55,8 @@ Worst drop per seed (percentage points, each model against its own unperturbed a
 | 42 | INT8 | 43.90 | 5.24 |  |
 | 1337 | FP32 | 46.62 | 6.21 |  |
 | 1337 | INT8 | 49.52 | 6.50 |  |
-| 2026 | FP32 | 44.19 | 4.53 | bgaug is interim (epoch 27) |
-| 2026 | INT8 | 43.27 | 3.86 | bgaug is interim (epoch 27) |
+| 2026 | FP32 | 44.19 | n/a | rerun in progress; epoch-27 numbers archived under artifacts/reports/interrupted_epoch27/ and not quoted |
+| 2026 | INT8 | 43.27 | n/a | rerun in progress; epoch-27 numbers archived under artifacts/reports/interrupted_epoch27/ and not quoted |
 
 ## 3. PlantDoc tomato subset (726 field images, never trained on)
 
@@ -75,8 +75,8 @@ Worst drop per seed (percentage points, each model against its own unperturbed a
 | 42 | INT8 | 26.17 | 30.58 |  |
 | 1337 | FP32 | 26.31 | 34.57 |  |
 | 1337 | INT8 | 27.55 | 34.02 |  |
-| 2026 | FP32 | 27.00 | 31.96 | bgaug is interim (epoch 27) |
-| 2026 | INT8 | 27.41 | 32.37 | bgaug is interim (epoch 27) |
+| 2026 | FP32 | 27.00 | n/a | rerun in progress; epoch-27 numbers archived under artifacts/reports/interrupted_epoch27/ and not quoted |
+| 2026 | INT8 | 27.41 | n/a | rerun in progress; epoch-27 numbers archived under artifacts/reports/interrupted_epoch27/ and not quoted |
 
 ## 4. Leaf check, all four sets (shipped decision rule, INT8)
 
@@ -104,7 +104,6 @@ Accuracy on the frames that were shown a disease name:
 |---|---:|---:|---:|---:|---|
 | 42 | 79.86 | 37.47 | 31.85 | 4.80 |  |
 | 1337 | 79.90 | 36.64 | 30.71 | 3.40 |  |
-| 2026 | 78.82 | 35.67 | 31.34 | 3.60 | interim (epoch 27) |
 
 The entropy check rejected 0.00% of frames in every set in both arms. It is inert at the shipped threshold and carries no weight in these numbers.
 
