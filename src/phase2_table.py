@@ -174,7 +174,7 @@ def section_plantvillage(pv, lines):
     lines.append(
         "Matched mean over seeds "
         + ", ".join(str(s) for s in COMPLETE_BGAUG)
-        + " (the bgaug runs that completed 40 epochs), followed by every seed "
+        + " (the bgaug runs that completed; see the note above), followed by every seed "
         "individually.\n"
     )
     lines.append("| Config | Metric | Baseline | bgaug | Change |")
@@ -435,13 +435,40 @@ def main():
         "difference is background replacement during training. Phase 2 does",
         "not add an 11th class; that is the separate 11-class arm.",
         "",
-        f"Matched mean is over seeds {COMPLETE_BGAUG}. Seed 2026's bgaug run is",
-        "an interim epoch-27 checkpoint and is excluded from every mean; it is",
-        "shown in the per-seed tables so nothing is hidden. The full 40-epoch",
-        "rerun is queued (DECISIONS.md item 7) and this file should be",
-        "regenerated when it lands.",
+        f"Matched mean is over seeds {COMPLETE_BGAUG}.",
         "",
     ]
+    # This prose used to be fixed and said seed 2026 was an interim checkpoint
+    # excluded from the mean. That stopped being true the moment the rerun
+    # landed and the mean picked it up, leaving the file contradicting its own
+    # tables, so it is derived from the same source as the mean itself.
+    pending = [s for s in SEEDS if s not in COMPLETE_BGAUG]
+    if pending:
+        lines += [
+            "Still incomplete and excluded from every mean: "
+            + ", ".join(f"seed {s}" for s in pending)
+            + ". Those seeds appear in the per-seed tables with a note rather "
+            "than a figure, so nothing is hidden and nothing superseded is "
+            "quoted. Regenerate this file when they land.",
+            "",
+        ]
+    else:
+        counts = []
+        for s in COMPLETE_BGAUG:
+            rj = MODELS / f"mobilenetv2_seed{s}_bgaug" / "run.json"
+            try:
+                counts.append(
+                    f"seed {s}: {json.loads(rj.read_text(encoding='utf-8-sig'))['epochs_run']}"
+                )
+            except (OSError, KeyError, json.JSONDecodeError):
+                counts.append(f"seed {s} unknown")
+        lines += [
+            "Every bgaug run is complete and in the mean. Completion means "
+            "training ended on its own terms, not that each ran the full 40 "
+            "epochs: early stopping restores the best weights and ends the run. "
+            "Epochs run, from each run.json - " + ", ".join(counts) + ".",
+            "",
+        ]
     section_plantvillage(pv, lines)
     section_perturb(pb, lines)
     section_plantdoc(pd, lines)

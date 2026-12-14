@@ -8,15 +8,13 @@ same train/val/test files from `artifacts/splits.json`. The only
 difference is background replacement during training. Phase 2 does
 not add an 11th class; that is the separate 11-class arm.
 
-Matched mean is over seeds [42, 1337, 2026]. Seed 2026's bgaug run is
-an interim epoch-27 checkpoint and is excluded from every mean; it is
-shown in the per-seed tables so nothing is hidden. The full 40-epoch
-rerun is queued (DECISIONS.md item 7) and this file should be
-regenerated when it lands.
+Matched mean is over seeds [42, 1337, 2026].
+
+Every bgaug run is complete and in the mean. Completion means training ended on its own terms, not that each ran the full 40 epochs: early stopping restores the best weights and ends the run. Epochs run, from each run.json - seed 42: 40, seed 1337: 38, seed 2026: 22.
 
 ## 1. PlantVillage test split (held-out, 2,398 images)
 
-Matched mean over seeds 42, 1337, 2026 (the bgaug runs that completed 40 epochs), followed by every seed individually.
+Matched mean over seeds 42, 1337, 2026 (the bgaug runs that completed; see the note above), followed by every seed individually.
 
 | Config | Metric | Baseline | bgaug | Change |
 |---|---|---:|---:|---:|
