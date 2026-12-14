@@ -46,3 +46,33 @@ instruction ("If the S24 Ultra is not connected, skip it and do everything
 else"), item 3 is not started. The Pixel 6 results are untouched. Nothing about
 the benchmark protocol has been changed, so item 3 can run unmodified once a
 phone is plugged in.
+
+## 7. Phase 2 seed 2026 is reported from its interrupted checkpoint
+At 03:15 on 14 December a session teardown killed every background job. Phase 2
+seed 2026 was at epoch 28 of 40 in stage 2, with `best.keras` holding the epoch
+27 checkpoint (val macro-F1 0.9196). Phase 2 evaluation was midway through, and
+the eleven-class run had not started.
+
+Retraining seed 2026 from scratch costs about four hours, which is the same
+compute as the entire eleven-class experiment — an experiment that had not yet
+begun and which the brief asks for. Seeds 42 and 1337 had already produced
+0.9266 and 0.9232, a half-range of 0.0017, so a third replicate of an effect
+that consistent adds very little, while the eleven-class arm adds a whole
+condition to the comparison.
+
+So the eleven-class run was given the compute, and seed 2026 is converted and
+evaluated from its epoch-27 checkpoint. **It is labelled throughout as
+interrupted at epoch 27 of 40, not early-stopped**, and should be described that
+way in the thesis. Seeds 42 and 1337 ran to completion (40 and 38 epochs) and
+are the two that carry the Phase 2 claim; seed 2026 is supporting evidence, and
+its slightly lower figure is partly an artefact of stopping early rather than a
+seed effect.
+
+If time allows before the seminar, rerunning seed 2026 to completion would
+remove the asterisk. Nothing else depends on it.
+
+## 8. Background jobs are now started detached
+The overnight jobs were launched with `nohup ... &` from the Bash tool, and all
+of them died when the Claude Code process exited. They are now started with
+PowerShell `Start-Process -WindowStyle Hidden`, which puts them outside that
+process tree and lets them survive a session restart.

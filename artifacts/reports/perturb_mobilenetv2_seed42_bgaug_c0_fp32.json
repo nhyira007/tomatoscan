@@ -1,0 +1,23 @@
+{
+  "model": "artifacts/tflite/mobilenetv2_seed42_bgaug/c0_fp32.tflite",
+  "architecture": "mobilenetv2",
+  "n_evaluated": 2385,
+  "n_skipped_segmentation": 13,
+  "leaf_fraction_mean": 0.4136,
+  "leaf_fraction_p05": 0.2336,
+  "leaf_fraction_p95": 0.5698,
+  "tomato_classes_only": false,
+  "accuracy": {
+    "none": 0.935,
+    "uniform": 0.9082,
+    "noise": 0.8818,
+    "soil": 0.9119,
+    "foliage": 0.9212
+  },
+  "drop_from_unperturbed": {
+    "uniform": 0.0268,
+    "noise": 0.0532,
+    "soil": 0.0231,
+    "foliage": 0.0138
+  }
+}
