@@ -108,14 +108,31 @@ MODES = ("none", "uniform", "noise", "soil", "foliage")
 # --------------------------------------------------------------------------- #
 # Evaluation
 # --------------------------------------------------------------------------- #
-def _load_test(cfg: dict) -> list[tuple[str, int]]:
+def _load_test(cfg: dict, tomato_only: bool = False) -> list[tuple[str, int]]:
+    """
+    Test-split paths and labels.
+
+    `tomato_only` keeps just the classes named Tomato___*. It exists for the
+    eleven-class manifest, whose test split also holds 482 Not_tomato_leaf
+    images - pepper and potato leaves and fabric textures. Measuring "accuracy
+    with the background replaced" over those would not be the same experiment:
+    this test asks whether a tomato diagnosis survives a change of background,
+    and a swatch of woven fabric has no diagnosis to survive. Restricting to the
+    2,398 tomato images keeps the figure comparable with the ten-class arms.
+    """
     manifest = json.loads(Path(cfg["data"]["manifest"]).read_text())
-    return [(e[0], int(e[1])) if isinstance(e, (list, tuple)) else (e, -1)
-            for e in manifest["test"]]
+    classes = manifest.get("classes", cfg["data"]["classes"])
+    items = [(e[0], int(e[1])) if isinstance(e, (list, tuple)) else (e, -1)
+             for e in manifest["test"]]
+    if tomato_only:
+        items = [(p, y) for p, y in items
+                 if 0 <= y < len(classes) and classes[y].startswith("Tomato___")]
+    return items
 
 
 def evaluate_under_perturbation(model_path: str, arch: str, cfg: dict,
-                                limit: int | None = None) -> dict:
+                                limit: int | None = None,
+                                tomato_only: bool = False) -> dict:
     size = cfg["data"]["image_size"]
     prep = preprocess_fn(arch)
 
@@ -137,7 +154,7 @@ def evaluate_under_perturbation(model_path: str, arch: str, cfg: dict,
             out = scale * (out - zero)
         return int(np.argmax(out))
 
-    items = _load_test(cfg)
+    items = _load_test(cfg, tomato_only=tomato_only)
     if limit:
         items = items[:limit]
 
@@ -177,6 +194,7 @@ def evaluate_under_perturbation(model_path: str, arch: str, cfg: dict,
         "leaf_fraction_mean": round(float(np.mean(leaf_fractions)), 4),
         "leaf_fraction_p05": round(float(np.percentile(leaf_fractions, 5)), 4),
         "leaf_fraction_p95": round(float(np.percentile(leaf_fractions, 95)), 4),
+        "tomato_classes_only": bool(tomato_only),
         "accuracy": {m: round(acc[m], 4) for m in MODES},
         "drop_from_unperturbed": {
             m: round(acc["none"] - acc[m], 4) for m in MODES if m != "none"
@@ -193,6 +211,10 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=None,
                     help="evaluate only the first N test images (smoke test)")
     ap.add_argument("--config", default="configs/config.yaml")
+    ap.add_argument("--tomato-only", action="store_true",
+                    help="restrict to Tomato___* classes; use with the "
+                         "eleven-class manifest so the figure stays "
+                         "comparable with the ten-class arms")
     args = ap.parse_args()
 
     cfg = load_config(args.config)
@@ -211,7 +233,8 @@ def main() -> None:
 
     for path, arch in targets:
         print(f"\n=== {path} ({arch}) ===", flush=True)
-        res = evaluate_under_perturbation(path, arch, cfg, args.limit)
+        res = evaluate_under_perturbation(path, arch, cfg, args.limit,
+                                          tomato_only=args.tomato_only)
         stem = Path(path).parent.name + "_" + Path(path).stem
         (out_dir / f"perturb_{stem}.json").write_text(json.dumps(res, indent=2))
 
