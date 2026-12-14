@@ -144,7 +144,7 @@ def main() -> None:
                  f"{o['entropy_rejected']:.2f}% | "
                  f"**{r['false_accept_pct']:.2f}%** |")
     md = out.with_suffix(".md")
-    md.write_text("\n".join(L) + "\n")
+    md.write_text("\n".join(L) + "\n", encoding="utf-8")
     print(f"[report] {md}")
 
 

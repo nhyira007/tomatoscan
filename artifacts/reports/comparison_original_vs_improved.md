@@ -1,0 +1,45 @@
+# Original vs background replacement vs eleventh class
+
+MobileNetV2, INT8 post-training quantisation, the configuration the app ships. Each arm differs from the one above by one change; hyperparameters are identical throughout. Values are the mean across seeds with half-range after ±, and the seed count in brackets where fewer than three were available.
+
+Arm C's PlantVillage and PlantDoc figures cover the 2,398 tomato test images only. A tomato image that arm C labels `Not_tomato_leaf` is counted **wrong**, not abstained: the app refuses to name a disease the leaf really has.
+
+## 1. PlantVillage test split (in-distribution)
+
+| Arm | Accuracy | Macro F1 |
+|---|---:|---:|
+| A. original | 95.22% ±0.27 | 0.9444 ±0.0039 |
+| B. + background replacement | — | — |
+| C. + background + 11th class | — | — |
+
+## 2. Background perturbation (accuracy with the leaf kept, the background replaced)
+
+| Arm | Unperturbed | Uniform | Noise | Soil | Foliage | Worst drop |
+|---|---:|---:|---:|---:|---:|---:|
+| A. original | 95.25% ±0.19 | 62.64% ±2.03 | 50.12% ±3.29 | 53.28% ±2.77 | 57.01% ±2.31 | -45.13 pp |
+| B. + background replacement | — | — | — | — | — | — |
+| C. + background + 11th class | — | — | — | — | — | — |
+
+## 3. PlantDoc tomato subset (out-of-distribution, 726 field photographs)
+
+| Arm | Accuracy | Macro recall |
+|---|---:|---:|
+| A. original | 27.04% ±0.69 | 20.57% ±0.12 |
+| B. + background replacement | — | — |
+| C. + background + 11th class | — | — |
+
+## 4. The leaf check, as the app runs it
+
+Percentage of each set shown a tomato disease name. For sets c and d every name shown is a false accept, so lower is better; for sets a and b a name is wanted, so higher is better.
+
+| Set | A. original | B. background | C. + 11th class |
+|---|---:|---:|---:|
+| a. PlantVillage test split | 83.03% | — | — |
+| b. PlantDoc tomato subset | 51.79% | — | — |
+| c. PlantDoc non-tomato leaves | 40.47% | — | — |
+| d. Non-plant negatives | 18.00% | — | — |
+
+## 5. PlantDoc non-tomato, trained crops vs unseen crops
+
+_Not yet run._
+
