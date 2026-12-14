@@ -190,7 +190,28 @@
     },
     {
       "set": "d. Non-plant negatives",
-      "skipped": "no images present"
+      "n_images": 500,
+      "n_unreadable": 0,
+      "app_order_outcome_pct": {
+        "gate_rejected": 63.2,
+        "confidence_rejected": 18.8,
+        "entropy_rejected": 0.0,
+        "shown_a_disease_name": 18.0
+      },
+      "app_order_outcome_counts": {
+        "gate_rejected": 316,
+        "confidence_rejected": 94,
+        "entropy_rejected": 0,
+        "shown_a_disease_name": 90
+      },
+      "independent_of_order": {
+        "n_reached_model": 184,
+        "pct_of_scored_below_confidence": 51.09,
+        "pct_of_scored_above_entropy": 1.63,
+        "pct_of_scored_failing_both": 1.63
+      },
+      "green_fraction_mean": 0.0633,
+      "false_accept_pct": 18.0
     }
   ]
 }

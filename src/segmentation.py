@@ -156,7 +156,7 @@ def write_mask(mask: np.ndarray, out: Path) -> None:
 
 
 def build_cache(cfg: dict, splits: tuple[str, ...] = ("train", "val", "test"),
-                force: bool = False) -> dict:
+                force: bool = False, exclude: tuple[str, ...] = ()) -> dict:
     """
     Pre-compute and store masks for every image in the named splits.
 
@@ -168,7 +168,8 @@ def build_cache(cfg: dict, splits: tuple[str, ...] = ("train", "val", "test"),
     cache_dir = cfg["augment"]["background_replace"]["mask_cache_dir"]
     manifest = load_manifest(cfg)
 
-    stats = {"computed": 0, "reused": 0, "implausible": 0, "failed": 0}
+    stats = {"computed": 0, "reused": 0, "implausible": 0, "failed": 0,
+             "excluded": 0}
     fractions: list[float] = []
 
     for split in splits:
@@ -176,6 +177,17 @@ def build_cache(cfg: dict, splits: tuple[str, ...] = ("train", "val", "test"),
         print(f"\n[{split}] {len(entries)} images", flush=True)
         for i, entry in enumerate(entries):
             path = entry[0] if isinstance(entry, (list, tuple)) else entry
+
+            # Images with nothing leaf-shaped in them - the texture photographs
+            # of the Not_tomato_leaf class - are skipped rather than segmented.
+            # Otsu on a woven fabric returns a confident mask of nothing, and
+            # compositing that onto soil would manufacture a chimera that is
+            # neither texture nor leaf. With no cached mask, make_dataset()
+            # leaves the image untouched, which is the behaviour wanted.
+            if exclude and any(x in path.replace("\\", "/") for x in exclude):
+                stats["excluded"] += 1
+                continue
+
             out = cache_path(path, size, cache_dir)
 
             if out.exists() and not force:
@@ -214,11 +226,15 @@ def main() -> None:
     ap.add_argument("--split", choices=["train", "val", "test", "all"], default="all")
     ap.add_argument("--force", action="store_true", help="recompute existing masks")
     ap.add_argument("--config", default="configs/config.yaml")
+    ap.add_argument("--exclude", default="",
+                    help="comma-separated path substrings to skip, e.g. "
+                         "data/negatives_train (images with no leaf in them)")
     args = ap.parse_args()
 
     cfg = load_config(args.config)
     splits = ("train", "val", "test") if args.split == "all" else (args.split,)
-    build_cache(cfg, splits, force=args.force)
+    exclude = tuple(x.strip() for x in args.exclude.split(",") if x.strip())
+    build_cache(cfg, splits, force=args.force, exclude=exclude)
 
 
 if __name__ == "__main__":

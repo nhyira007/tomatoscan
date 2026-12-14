@@ -1,0 +1,80 @@
+# Improvement experiment: eleven classes + background-replacement augmentation.
+#
+# A complete file, not an overlay: load_config() is a plain yaml.safe_load with
+# no merging, so anything omitted here would simply be missing.
+#
+# EVERY hyperparameter below is identical to configs/config.yaml. The three
+# things that differ are data, not training:
+#   1. data.manifest  -> artifacts/splits_improved.json (11 classes)
+#   2. data.classes   -> the same ten, plus Not_tomato_leaf
+#   3. augment.background_replace.enabled -> true
+# and the output paths, so nothing overwrites the original run.
+#
+# Keeping train: byte-identical to the original is what makes the comparison a
+# comparison. If a learning rate moved too, the difference between the two
+# models would no longer be attributable to the data change.
+
+data:
+  raw_dir: "data/raw/PlantVillage-Tomato"
+  field_dir: "data/field"
+  manifest: "artifacts/splits_improved.json"     # CHANGED
+  image_size: 224
+  split: {train: 0.70, val: 0.15, test: 0.15}
+  seed: 42
+  classes:
+    - Tomato___Bacterial_spot
+    - Tomato___Early_blight
+    - Tomato___Late_blight
+    - Tomato___Leaf_Mold
+    - Tomato___Septoria_leaf_spot
+    - Tomato___Spider_mites_Two-spotted_spider_mite
+    - Tomato___Target_Spot
+    - Tomato___Tomato_mosaic_virus
+    - Tomato___Tomato_Yellow_Leaf_Curl_Virus
+    - Tomato___healthy
+    - Not_tomato_leaf                             # CHANGED: class 11
+
+augment:
+  hflip: true
+  vflip: true
+  rotation_deg: 30
+  brightness: 0.25
+  contrast: 0.20
+  saturation: 0.15
+  hue: 0.05
+  crop_scale_min: 0.8
+  blur_prob: 0.2
+
+  background_replace:
+    enabled: true                                 # CHANGED: on for this run
+    probability: 0.5
+    pool_dir: "data/backgrounds"
+    mask_cache_dir: "artifacts/masks"
+
+train:
+  batch_size: 32
+  stage1_epochs: 10
+  stage1_lr: 1.0e-3
+  stage2_epochs: 40
+  stage2_lr: 1.0e-5
+  unfreeze_fraction: 0.33
+  label_smoothing: 0.1
+  warmup_epochs: 3
+  early_stopping_patience: 8
+  class_weighting: true
+  seeds: [42, 1337, 2026]
+
+optimize:
+  representative_samples: 400
+  qat_epochs: 10
+  qat_lr: 1.0e-5
+  prune_sparsities: [0.30, 0.50, 0.70]
+  prune_epochs: 10
+
+# CHANGED: separate output tree, so the original models, TFLite artefacts and
+# reports are never touched.
+paths:
+  artifacts: "artifacts"
+  models: "artifacts/models/improved"
+  tflite: "artifacts/tflite/improved"
+  reports: "artifacts/reports/improved"

@@ -12,7 +12,7 @@ Decision order: gate -> confidence -> entropy (as in ClassificationViewModel.eva
 | a. PlantVillage test split | 2398 | 5.42% | 11.55% | 0.00% | **83.03%** |
 | b. PlantDoc tomato subset | 726 | 1.79% | 46.42% | 0.00% | **51.79%** |
 | c. PlantDoc non-tomato leaves | 1752 | 5.71% | 53.82% | 0.00% | **40.47%** |
-| d. Non-plant negatives | — | — | — | — | _no images present_ |
+| d. Non-plant negatives | 500 | 63.20% | 18.80% | 0.00% | **18.00%** |
 
 ## Accuracy on images that were shown a name
 
@@ -28,6 +28,7 @@ Decision order: gate -> confidence -> entropy (as in ClassificationViewModel.eva
 | a. PlantVillage test split | 2268 | 12.21% | 0.88% | 0.88% |
 | b. PlantDoc tomato subset | 713 | 47.27% | 2.52% | 2.52% |
 | c. PlantDoc non-tomato leaves | 1652 | 57.08% | 4.96% | 4.96% |
+| d. Non-plant negatives | 184 | 51.09% | 1.63% | 1.63% |
 
 ## Gate rejections per class — a. PlantVillage test split
 
