@@ -91,3 +91,36 @@ The overnight jobs were launched with `nohup ... &` from the Bash tool, and all
 of them died when the Claude Code process exited. They are now started with
 PowerShell `Start-Process -WindowStyle Hidden`, which puts them outside that
 process tree and lets them survive a session restart.
+
+## 9. Run order, and what Wednesday's chapters report
+Every job on this machine is CPU bound — `tf.config.list_physical_devices('GPU')`
+returns `[]` — so two trainings at once do not fail, they simply halve each
+other's throughput. Everything is therefore queued rather than parallelised,
+each pipeline detached with PowerShell `Start-Process` and gated on the one
+before it:
+
+| Pipeline | Work | Gate |
+|---|---|---|
+| A | Phase 2 evaluations, all three seeds | none, already running |
+| B | Eleven-class seed 42 | none, already running |
+| C | Phase 2 seed 2026, retrained to completion | A finished **and** B's training ended |
+| D | Eleven-class seeds 1337 and 2026 | C finished |
+
+Each gate has a cap (8 h for C, 24 h for D) so that a job which dies cannot
+stall the queue indefinitely; D also proceeds, with a note in its log, if C
+reports a failure rather than success.
+
+**Wednesday's chapters report the eleven-class arm on seed 42 alone.** Seeds
+1337 and 2026 cannot start until the Phase 2 rerun frees the cores, which puts
+them at Tuesday evening at the earliest — feasible, but with no slack if
+anything fails. A single seed is already enough to say whether the eleventh
+class helps, so the arm is reported on seed 42 for the chapters and the
+remaining seeds are added for the seminar when they land. Any single-seed figure
+must be labelled as such in the text, since the two arms above it are
+three-seed means.
+
+`src.comparison_table` reads the per-seed eleven-class reports automatically, so
+the final table picks the other seeds up with no edit once they exist. Its
+leaf-check section (§4) is a single seed per arm by design, and now says so in
+the generated file: that section measures the pipeline's decision rule, not the
+model's accuracy, so it is not averaged the way the accuracy tables are.

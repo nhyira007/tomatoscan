@@ -193,12 +193,19 @@ def main() -> None:
     # ---- leaf-check pipeline -------------------------------------------- #
     arm_a = leafgate([REPORTS / "leafgate_eval.json"])
     arm_b = leafgate([REPORTS / f"leafgate_eval_seed{s}_bgaug.json" for s in SEEDS])
-    arm_c = leafgate([IMPROVED / "leafgate_eval_improved.json"])
+    arm_c = leafgate([IMPROVED / "leafgate_eval_improved.json"]
+                     + [IMPROVED / f"leafgate_eval_improved_seed{s}.json"
+                        for s in SEEDS])
 
     L.append("\n## 4. The leaf check, as the app runs it\n")
     L.append("Percentage of each set shown a tomato disease name. For sets c "
              "and d every name shown is a false accept, so lower is better; for "
              "sets a and b a name is wanted, so higher is better.\n")
+    L.append("Unlike the tables above, **this section is a single seed per "
+             "arm**, not a mean: the leaf check is run once per arm because it "
+             "measures the pipeline's decision rule rather than the model's "
+             "accuracy. The seed used is the first available of 42, 1337, "
+             "2026.\n")
     L.append("| Set | A. original | B. background | C. + 11th class |")
     L.append("|---|---:|---:|---:|")
     sa, sb, sc = _sets(arm_a), _sets(arm_b), _sets(arm_c)
@@ -221,6 +228,12 @@ def main() -> None:
     L.append("\n## 5. PlantDoc non-tomato, trained crops vs unseen crops\n")
     ga = _load(REPORTS / "plantdoc_nontomato_groups.json")
     gc = _load(IMPROVED / "plantdoc_nontomato_groups_improved.json")
+    if not gc:
+        for s_ in SEEDS:
+            gc = _load(IMPROVED
+                       / f"plantdoc_nontomato_groups_improved_seed{s_}.json")
+            if gc:
+                break
     if ga or gc:
         L.append("| Group | n | A. original false accept | "
                  "C. + 11th class false accept |")
