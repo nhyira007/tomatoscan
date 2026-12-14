@@ -214,7 +214,18 @@ def train_one(cfg: dict, architecture: str, seed: int, tag: str = "") -> Path:
     # It defaults to empty, so every existing run name is unchanged.
     run = f"{architecture}_seed{seed}" + (f"_{tag}" if tag else "")
     model_dir = Path(cfg["paths"]["models"]) / run
-    log_dir = Path(cfg["paths"]["artifacts"]) / "logs" / run
+    # `paths.logs` exists because `paths.models` alone is not enough to keep two
+    # experiments apart. config_improved.yaml redirects models/tflite/reports but
+    # inherits `artifacts`, so an 11-class run named mobilenetv2_seed42 wrote its
+    # CSVLogger and TensorBoard output into the 10-class baseline's log
+    # directory. CSVLogger is opened with append=True, so the baseline's rows
+    # survived and the 11-class rows were added after them, leaving one
+    # history.csv describing two experiments with the epoch counter restarting
+    # in the middle. No computed metric reads history.csv, so no result in the
+    # thesis is affected; the training-curve record is. Defaults to the previous
+    # path, so every existing run name and location is unchanged.
+    log_root = cfg["paths"].get("logs") or (Path(cfg["paths"]["artifacts"]) / "logs")
+    log_dir = Path(log_root) / run
     model_dir.mkdir(parents=True, exist_ok=True)
     log_dir.mkdir(parents=True, exist_ok=True)
 

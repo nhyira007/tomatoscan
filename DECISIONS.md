@@ -179,3 +179,50 @@ by SHA-1 for the two that were already present. They are not committed (the
 repository excludes `*.tflite`), and they inflate the debug APK from 42 MB to
 about 160 MB, so they belong in the benchmark build only and should be removed
 from `android/app/src/main/assets/` before any release build.
+
+## 12. The 11-class run wrote its training log into the baseline's log directory
+
+Found while assembling the Phase 2 tables on 2026-12-14, with the 11-class
+seed 42 training at epoch 26 of 40.
+
+`configs/config_improved.yaml` redirects `paths.models`, `paths.tflite` and
+`paths.reports` into `*/improved/` so the original run is never touched, but it
+inherited `paths.artifacts: "artifacts"`, and `src/train.py` derived the log
+directory from `paths.artifacts` rather than from a path of its own. The
+11-class run is invoked without `--tag`, so its run name is also
+`mobilenetv2_seed42`, and its `CSVLogger` and `TensorBoard` writer opened
+`artifacts/logs/mobilenetv2_seed42/` — the 10-class baseline's log directory.
+
+What this did and did not affect:
+
+- `CSVLogger` is constructed with `append=True`, so the baseline's 50 epoch
+  rows were **appended to, not replaced**. The file now describes two
+  experiments with the epoch counter restarting in the middle.
+- Nothing under `src/` reads `history.csv`; every metric in every report comes
+  from the evaluation scripts and the per-run `run.json`. **No number reported
+  anywhere in the thesis is affected.** The damage is confined to the
+  training-curve record.
+- The models, TFLite artefacts and reports were never at risk; those three
+  paths were correctly redirected.
+
+Three things were done rather than one, because the training was still live:
+
+1. `src/train.py` now reads an optional `paths.logs`, falling back to the
+   previous location when the key is absent. `configs/config.yaml` does not set
+   it, so every existing run name and path is unchanged, and the Phase 2 seed
+   2026 rerun (pipeline C) is unaffected.
+2. `configs/config_improved.yaml` sets `logs: "artifacts/logs/improved"`, so
+   11-class seeds 1337 and 2026 (pipeline D) write to their own directory. D
+   had not started, so it never inherited the fault.
+3. `fix_log_collision.sh` separates the two records for seed 42 after the
+   training finishes. The live directory was deliberately left alone until
+   then: moving a file that a `CSVLogger` or `TensorBoard` callback holds open
+   can kill a run, and at epoch 26 that would have cost about five hours. The
+   baseline's pristine `history.csv` was copied out of git to
+   `history_baseline_10class.csv` first, so the clean record exists on disk
+   independently of the fix.
+
+The script tells the two runs' TensorBoard files apart by the writer pid in the
+filename, not by whether git tracks them: one of the 11-class event files had
+already been committed earlier that day, before the collision was noticed, so
+git tracking is not a reliable test.

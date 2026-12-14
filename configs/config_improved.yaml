@@ -78,3 +78,9 @@ paths:
   models: "artifacts/models/improved"
   tflite: "artifacts/tflite/improved"
   reports: "artifacts/reports/improved"
+  # CHANGED: logs are separated too. Redirecting models/tflite/reports but not
+  # logs left the 11-class seed 42 run writing its history.csv and TensorBoard
+  # events into artifacts/logs/mobilenetv2_seed42/, the 10-class baseline's log
+  # directory, because the run name is identical when no --tag is given. Seen
+  # during the seed 42 run; the baseline rows were appended to, not replaced.
+  logs: "artifacts/logs/improved"

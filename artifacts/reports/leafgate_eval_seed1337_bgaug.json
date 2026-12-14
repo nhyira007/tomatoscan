@@ -1,0 +1,233 @@
+{
+  "model": "artifacts/tflite/mobilenetv2_seed1337_bgaug/c1_int8_ptq.tflite",
+  "architecture": "mobilenetv2",
+  "config": "configs/config.yaml",
+  "thresholds": {
+    "min_green_fraction": 0.18000000715255737,
+    "min_plant_hue_fraction": 0.44999998807907104,
+    "confidence": 0.6000000238418579,
+    "max_normalised_entropy": 0.800000011920929
+  },
+  "gate_loosened": false,
+  "entropy_check": true,
+  "reject_class": null,
+  "gate_input": "centre-cropped square at native resolution, as traced through CameraFragment -> ClassificationViewModel",
+  "decision_order": "gate -> confidence -> entropy",
+  "sets": [
+    {
+      "set": "a. PlantVillage test split",
+      "n_images": 2398,
+      "n_unreadable": 0,
+      "app_order_outcome_pct": {
+        "gate_rejected": 5.42,
+        "class_rejected": 0.0,
+        "confidence_rejected": 14.68,
+        "entropy_rejected": 0.0,
+        "shown_a_disease_name": 79.9
+      },
+      "app_order_outcome_counts": {
+        "gate_rejected": 130,
+        "class_rejected": 0,
+        "confidence_rejected": 352,
+        "entropy_rejected": 0,
+        "shown_a_disease_name": 1916
+      },
+      "total_rejected_pct": 20.1,
+      "independent_of_order": {
+        "n_reached_model": 2268,
+        "pct_of_scored_below_confidence": 15.52,
+        "pct_of_scored_above_entropy": 1.19,
+        "pct_of_scored_failing_both": 1.19
+      },
+      "green_fraction_mean": 0.3564,
+      "accuracy_on_shown": 0.9776,
+      "n_shown": 1916,
+      "n_shown_correct": 1873,
+      "gate_rejection_by_class": {
+        "Tomato___Bacterial_spot": {
+          "n": 319,
+          "gate_rejected": 3,
+          "pct": 0.94
+        },
+        "Tomato___Early_blight": {
+          "n": 150,
+          "gate_rejected": 9,
+          "pct": 6.0
+        },
+        "Tomato___Late_blight": {
+          "n": 285,
+          "gate_rejected": 81,
+          "pct": 28.42
+        },
+        "Tomato___Leaf_Mold": {
+          "n": 143,
+          "gate_rejected": 5,
+          "pct": 3.5
+        },
+        "Tomato___Septoria_leaf_spot": {
+          "n": 265,
+          "gate_rejected": 25,
+          "pct": 9.43
+        },
+        "Tomato___Spider_mites_Two-spotted_spider_mite": {
+          "n": 252,
+          "gate_rejected": 0,
+          "pct": 0.0
+        },
+        "Tomato___Target_Spot": {
+          "n": 210,
+          "gate_rejected": 0,
+          "pct": 0.0
+        },
+        "Tomato___Tomato_mosaic_virus": {
+          "n": 56,
+          "gate_rejected": 4,
+          "pct": 7.14
+        },
+        "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+          "n": 481,
+          "gate_rejected": 2,
+          "pct": 0.42
+        },
+        "Tomato___healthy": {
+          "n": 237,
+          "gate_rejected": 1,
+          "pct": 0.42
+        }
+      }
+    },
+    {
+      "set": "b. PlantDoc tomato subset",
+      "n_images": 726,
+      "n_unreadable": 0,
+      "app_order_outcome_pct": {
+        "gate_rejected": 1.79,
+        "class_rejected": 0.0,
+        "confidence_rejected": 61.57,
+        "entropy_rejected": 0.0,
+        "shown_a_disease_name": 36.64
+      },
+      "app_order_outcome_counts": {
+        "gate_rejected": 13,
+        "class_rejected": 0,
+        "confidence_rejected": 447,
+        "entropy_rejected": 0,
+        "shown_a_disease_name": 266
+      },
+      "total_rejected_pct": 63.36,
+      "independent_of_order": {
+        "n_reached_model": 713,
+        "pct_of_scored_below_confidence": 62.69,
+        "pct_of_scored_above_entropy": 16.27,
+        "pct_of_scored_failing_both": 16.27
+      },
+      "green_fraction_mean": 0.6548,
+      "accuracy_on_shown": 0.4549,
+      "n_shown": 266,
+      "n_shown_correct": 121,
+      "gate_rejection_by_class": {
+        "Tomato___Bacterial_spot": {
+          "n": 105,
+          "gate_rejected": 3,
+          "pct": 2.86
+        },
+        "Tomato___Early_blight": {
+          "n": 84,
+          "gate_rejected": 0,
+          "pct": 0.0
+        },
+        "Tomato___Late_blight": {
+          "n": 110,
+          "gate_rejected": 1,
+          "pct": 0.91
+        },
+        "Tomato___Leaf_Mold": {
+          "n": 85,
+          "gate_rejected": 1,
+          "pct": 1.18
+        },
+        "Tomato___Septoria_leaf_spot": {
+          "n": 149,
+          "gate_rejected": 7,
+          "pct": 4.7
+        },
+        "Tomato___Spider_mites_Two-spotted_spider_mite": {
+          "n": 2,
+          "gate_rejected": 0,
+          "pct": 0.0
+        },
+        "Tomato___Tomato_mosaic_virus": {
+          "n": 54,
+          "gate_rejected": 0,
+          "pct": 0.0
+        },
+        "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+          "n": 75,
+          "gate_rejected": 0,
+          "pct": 0.0
+        },
+        "Tomato___healthy": {
+          "n": 62,
+          "gate_rejected": 1,
+          "pct": 1.61
+        }
+      }
+    },
+    {
+      "set": "c. PlantDoc non-tomato leaves",
+      "n_images": 1752,
+      "n_unreadable": 0,
+      "app_order_outcome_pct": {
+        "gate_rejected": 5.71,
+        "class_rejected": 0.0,
+        "confidence_rejected": 63.58,
+        "entropy_rejected": 0.0,
+        "shown_a_disease_name": 30.71
+      },
+      "app_order_outcome_counts": {
+        "gate_rejected": 100,
+        "class_rejected": 0,
+        "confidence_rejected": 1114,
+        "entropy_rejected": 0,
+        "shown_a_disease_name": 538
+      },
+      "total_rejected_pct": 69.29,
+      "independent_of_order": {
+        "n_reached_model": 1652,
+        "pct_of_scored_below_confidence": 67.43,
+        "pct_of_scored_above_entropy": 21.79,
+        "pct_of_scored_failing_both": 21.79
+      },
+      "green_fraction_mean": 0.5947,
+      "false_accept_pct": 30.71
+    },
+    {
+      "set": "d. Non-plant negatives",
+      "n_images": 500,
+      "n_unreadable": 0,
+      "app_order_outcome_pct": {
+        "gate_rejected": 63.2,
+        "class_rejected": 0.0,
+        "confidence_rejected": 33.4,
+        "entropy_rejected": 0.0,
+        "shown_a_disease_name": 3.4
+      },
+      "app_order_outcome_counts": {
+        "gate_rejected": 316,
+        "class_rejected": 0,
+        "confidence_rejected": 167,
+        "entropy_rejected": 0,
+        "shown_a_disease_name": 17
+      },
+      "total_rejected_pct": 96.6,
+      "independent_of_order": {
+        "n_reached_model": 184,
+        "pct_of_scored_below_confidence": 90.76,
+        "pct_of_scored_above_entropy": 57.07,
+        "pct_of_scored_failing_both": 57.07
+      },
+      "green_fraction_mean": 0.0633,
+      "false_accept_pct": 3.4
+    }
+  ]
+}
