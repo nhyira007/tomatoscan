@@ -5,7 +5,15 @@
 # redistributable only under their own licences, and together run to ~570 MB.
 # artifacts/splits.json records exactly which file went into which split, so the
 # experiments remain reproducible without the images being committed.
-data/
+# Datasets themselves are excluded, but their provenance files are kept: the
+# thesis needs each source, licence and selection method on record, and they
+# are a few kilobytes of plain text.
+data/**
+!data/**/
+!data/**/*.md
+# ... except anything inside a downloaded or cloned third-party tree, whose
+# own README is not ours to redistribute.
+data/_downloads/
 
 # ---------------------------------------------------------------------------
 # Trained models and conversion artefacts
