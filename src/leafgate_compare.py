@@ -248,18 +248,32 @@ def main():
                 "only worth having if this row holds up.\n"
             )
             lines.append(
-                "| Arm | Sent to Not_tomato_leaf (%) | "
+                "**Not like-for-like across arms, unlike the field sets above.** "
+                "Set (a) is each config's own test split, so the 10-class arm "
+                "sees 2,398 tomato images while the 11-class arms see 2,880 - "
+                "the same 2,398 plus the 482 held-out `Not_tomato_leaf` images. "
+                "Most of the 11-class arms' 'sent to Not_tomato_leaf' figure "
+                "here is those negatives being rejected correctly, which is the "
+                "right answer rather than a cost. Read the n column, and take "
+                "the true cost to clean tomato data from "
+                "`tomato_only_comparison.md`, which restricts both arms to the "
+                "identical 2,398 files. Sets b, c and d are read from "
+                "`data/plantdoc-*` and `data/negatives/` independently of the "
+                "config, so those are directly comparable.\n"
+            )
+            lines.append(
+                "| Arm | n | Sent to Not_tomato_leaf (%) | "
                 "Stopped by gate or confidence (%) | Shown a tomato name (%) | "
                 "Accuracy on shown (%) |"
             )
-            lines.append("|---|---:|---:|---:|---:|")
+            lines.append("|---|---:|---:|---:|---:|---:|")
             for label, payload, _ in arms:
                 b = buckets(set_by_letter(payload, "a"))
                 if not b:
                     continue
                 reject = "-" if not payload.get("reject_class") else f2(b["to_reject_class"])
                 lines.append(
-                    f"| {label} | {reject} | {f2(b['gate_or_conf'])} "
+                    f"| {label} | {b['n']} | {reject} | {f2(b['gate_or_conf'])} "
                     f"| {f2(b['shown'])} | {pct(b['acc_on_shown'])} |"
                 )
             lines.append("")
