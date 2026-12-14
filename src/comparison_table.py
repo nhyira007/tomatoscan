@@ -227,6 +227,7 @@ def main() -> None:
     # ---- non-tomato, by crop group --------------------------------------- #
     L.append("\n## 5. PlantDoc non-tomato, trained crops vs unseen crops\n")
     ga = _load(REPORTS / "plantdoc_nontomato_groups.json")
+    gb = _load(REPORTS / "plantdoc_nontomato_groups_bgaug.json")
     gc = _load(IMPROVED / "plantdoc_nontomato_groups_improved.json")
     if not gc:
         for s_ in SEEDS:
@@ -234,18 +235,29 @@ def main() -> None:
                        / f"plantdoc_nontomato_groups_improved_seed{s_}.json")
             if gc:
                 break
-    if ga or gc:
-        L.append("| Group | n | A. original false accept | "
-                 "C. + 11th class false accept |")
-        L.append("|---|---:|---:|---:|")
+    if ga or gb or gc:
+        # Arm B matters here. Without it the eleventh class is credited with
+        # the share of the improvement that background replacement had already
+        # delivered on its own, which on these groups is substantial.
+        L.append("| Group | n | A. original | B. background-only | "
+                 "C. + 11th class | of which sent to `Not_tomato_leaf` (C) |")
+        L.append("|---|---:|---:|---:|---:|---:|")
         idx = {g["set"]: g for g in (ga or {}).get("groups", [])}
+        idxb = {g["set"]: g for g in (gb or {}).get("groups", [])}
         idxc = {g["set"]: g for g in (gc or {}).get("groups", [])}
-        for key in sorted(set(idx) | set(idxc)):
-            a, c = idx.get(key), idxc.get(key)
-            n = (a or c)["n_images"]
+        for key in sorted(set(idx) | set(idxb) | set(idxc)):
+            a, b, c = idx.get(key), idxb.get(key), idxc.get(key)
+            n = (a or b or c)["n_images"]
             ca = f"{a['false_accept_pct']:.2f}%" if a else "—"
+            cb = f"{b['false_accept_pct']:.2f}%" if b else "—"
             cc = f"{c['false_accept_pct']:.2f}%" if c else "—"
-            L.append(f"| {key} | {n} | {ca} | {cc} |")
+            rej = (f"{c['app_order_outcome_pct'].get('class_rejected', 0.0):.2f}%"
+                   if c else "—")
+            L.append(f"| {key} | {n} | {ca} | {cb} | {cc} | {rej} |")
+        L.append("\nFalse accept is the share shown a tomato disease name; no "
+                 "image in either group is a tomato leaf. Arms A and B have no "
+                 "eleventh class, so their rejections come entirely from the "
+                 "colour gate and the confidence threshold.\n")
     else:
         L.append("_Not yet run._\n")
 
