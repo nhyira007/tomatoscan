@@ -106,10 +106,26 @@ def load_rgb(path: Path) -> np.ndarray | None:
 # One set
 # --------------------------------------------------------------------------- #
 def run_set(name: str, items: list[tuple[Path, int | None]],
-            clf: Classifier, classes: list[str], labelled: bool) -> dict:
+            clf: Classifier, classes: list[str], labelled: bool,
+            min_green: float = float(MIN_GREEN_FRACTION),
+            min_hue: float = float(MIN_PLANT_HUE_FRACTION),
+            use_entropy: bool = True,
+            reject_index: int | None = None) -> dict:
     """
     `items` pairs each path with its class index, or None where the set has no
     correct answer (non-tomato leaves, non-plant photographs).
+
+    The four keyword arguments exist so the eleven-class model can be measured
+    under the decision rule it is actually meant to run with, without editing
+    src/leafgate.py - that file mirrors LeafGate.kt line for line and is the
+    evidence that these numbers describe the shipped app, so it stays untouched.
+    assess() already returns both colour fractions, so a different threshold is
+    applied to its output rather than inside it.
+
+      min_green / min_hue  thresholds for the colour gate
+      use_entropy          False drops the entropy check entirely
+      reject_index         a class index whose prediction counts as a rejection
+                           rather than a diagnosis (the Not_tomato_leaf class)
     """
     outcomes = Counter()
     per_class_total = Counter()
@@ -138,7 +154,10 @@ def run_set(name: str, items: list[tuple[Path, int | None]],
         gate = assess(square)
         green_fracs.append(gate["green_fraction"])
 
-        if not gate["looks_like_foliage"]:
+        looks = (gate["green_fraction"] >= min_green
+                 or gate["plant_hue_fraction"] >= min_hue)
+
+        if not looks:
             outcomes["gate_rejected"] += 1
             if labelled and label is not None:
                 per_class_gate_reject[label] += 1
@@ -147,8 +166,9 @@ def run_set(name: str, items: list[tuple[Path, int | None]],
         probs = clf.probs(square)
         n_scored += 1
         top1 = float(np.max(probs))
+        pred = int(np.argmax(probs))
         low_conf = top1 < float(CONFIDENCE_THRESHOLD)
-        high_ent = entropy_too_high(probs)
+        high_ent = entropy_too_high(probs) if use_entropy else False
         if low_conf:
             n_low_conf += 1
         if high_ent:
@@ -156,15 +176,19 @@ def run_set(name: str, items: list[tuple[Path, int | None]],
         if low_conf and high_ent:
             n_both += 1
 
-        # App order: confidence first, then entropy.
-        if low_conf:
+        # App order: confidence first, then entropy. The not-a-tomato-leaf
+        # prediction is checked before either, because it is a decision the
+        # model has made rather than a doubt about the one it made.
+        if reject_index is not None and pred == reject_index:
+            outcomes["class_rejected"] += 1
+        elif low_conf:
             outcomes["confidence_rejected"] += 1
         elif high_ent:
             outcomes["entropy_rejected"] += 1
         else:
             outcomes["shown"] += 1
             shown_total += 1
-            if labelled and label is not None and int(np.argmax(probs)) == label:
+            if labelled and label is not None and pred == label:
                 shown_correct += 1
 
     n = sum(outcomes.values())
@@ -176,16 +200,21 @@ def run_set(name: str, items: list[tuple[Path, int | None]],
         "n_unreadable": unreadable,
         "app_order_outcome_pct": {
             "gate_rejected": pct("gate_rejected"),
+            "class_rejected": pct("class_rejected"),
             "confidence_rejected": pct("confidence_rejected"),
             "entropy_rejected": pct("entropy_rejected"),
             "shown_a_disease_name": pct("shown"),
         },
         "app_order_outcome_counts": {
             "gate_rejected": outcomes["gate_rejected"],
+            "class_rejected": outcomes["class_rejected"],
             "confidence_rejected": outcomes["confidence_rejected"],
             "entropy_rejected": outcomes["entropy_rejected"],
             "shown_a_disease_name": outcomes["shown"],
         },
+        "total_rejected_pct": round(
+            pct("gate_rejected") + pct("class_rejected")
+            + pct("confidence_rejected") + pct("entropy_rejected"), 2),
         "independent_of_order": {
             "n_reached_model": n_scored,
             "pct_of_scored_below_confidence": (
@@ -249,11 +278,61 @@ def unlabelled_dir(root: Path) -> list[tuple[Path, int | None]]:
 
 
 # --------------------------------------------------------------------------- #
-def main() -> None:
-    cfg = load_config("configs/config.yaml")
-    classes = cfg["data"]["classes"]
-    clf = Classifier(MODEL, ARCH, cfg["data"]["image_size"])
+# Loosened colour gate, for the eleven-class model only.
+#
+# With a Not_tomato_leaf class, the colour gate no longer has to carry the
+# whole burden of refusing non-leaves - the model itself can say "that is not a
+# tomato leaf", which it can do for a blighted leaf on dark soil where the
+# original gate could not. What is left for the gate is the case the model
+# cannot help with: a frame with no vegetation in it at all, pointed at a wall,
+# a hand or the sky, where any classification is meaningless.
+#
+# So the thresholds drop from 0.18/0.45 to the values below: an image passes if
+# as little as 2% of sampled pixels are green, or 5% fall in the plant-hue band.
+# That still rejects a blank wall, and admits nearly anything with a plant in
+# it. The figures are reported in the output so the change is visible.
+LOOSE_MIN_GREEN = 0.02
+LOOSE_MIN_PLANT_HUE = 0.05
 
+
+def main() -> None:
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--model", default=MODEL, help="path to a .tflite artefact")
+    ap.add_argument("--arch", default=ARCH)
+    ap.add_argument("--config", default="configs/config.yaml")
+    ap.add_argument("--out", default="leafgate_eval",
+                    help="report basename under the config's reports dir")
+    ap.add_argument("--loose-gate", action="store_true",
+                    help=f"colour gate at {LOOSE_MIN_GREEN}/{LOOSE_MIN_PLANT_HUE} "
+                         "instead of the shipped 0.18/0.45")
+    ap.add_argument("--no-entropy", action="store_true",
+                    help="drop the entropy check (it rejects nothing in practice)")
+    ap.add_argument("--reject-class", default=None,
+                    help="class name whose prediction counts as a rejection, "
+                         "e.g. Not_tomato_leaf")
+    args = ap.parse_args()
+
+    cfg = load_config(args.config)
+    classes = cfg["data"]["classes"]
+    clf = Classifier(args.model, args.arch, cfg["data"]["image_size"])
+
+    min_green = LOOSE_MIN_GREEN if args.loose_gate else float(MIN_GREEN_FRACTION)
+    min_hue = (LOOSE_MIN_PLANT_HUE if args.loose_gate
+               else float(MIN_PLANT_HUE_FRACTION))
+    use_entropy = not args.no_entropy
+
+    reject_index = None
+    if args.reject_class:
+        if args.reject_class not in classes:
+            raise SystemExit(
+                f"--reject-class {args.reject_class!r} is not in this config's "
+                f"classes: {classes}")
+        reject_index = classes.index(args.reject_class)
+
+    # The tomato classes keep indices 0-9 in both manifests, so a labelled set
+    # built against the ten-class list stays valid for the eleven-class model.
     sets: list[tuple[str, list, bool]] = [
         ("a. PlantVillage test split", plantvillage_test(cfg), True),
         ("b. PlantDoc tomato subset", plantdoc_tomato(classes), True),
@@ -269,30 +348,44 @@ def main() -> None:
             results.append({"set": name, "skipped": "no images present"})
             continue
         print(f"\n=== {name}: {len(items)} images ===", flush=True)
-        r = run_set(name, items, clf, classes, labelled)
+        r = run_set(name, items, clf, classes, labelled,
+                    min_green=min_green, min_hue=min_hue,
+                    use_entropy=use_entropy, reject_index=reject_index)
         results.append(r)
         o = r["app_order_outcome_pct"]
-        print(f"  gate {o['gate_rejected']:5.2f}%  conf {o['confidence_rejected']:5.2f}%  "
-              f"entropy {o['entropy_rejected']:5.2f}%  shown {o['shown_a_disease_name']:5.2f}%",
-              flush=True)
+        print(f"  gate {o['gate_rejected']:5.2f}%  "
+              f"class {o.get('class_rejected', 0.0):5.2f}%  "
+              f"conf {o['confidence_rejected']:5.2f}%  "
+              f"entropy {o['entropy_rejected']:5.2f}%  "
+              f"shown {o['shown_a_disease_name']:5.2f}%", flush=True)
+
+    order = "gate -> "
+    if reject_index is not None:
+        order += "not-a-tomato-leaf -> "
+    order += "confidence"
+    order += " -> entropy" if use_entropy else " (entropy check removed)"
 
     payload = {
-        "model": MODEL,
-        "architecture": ARCH,
+        "model": args.model,
+        "architecture": args.arch,
+        "config": args.config,
         "thresholds": {
-            "min_green_fraction": float(MIN_GREEN_FRACTION),
-            "min_plant_hue_fraction": float(MIN_PLANT_HUE_FRACTION),
+            "min_green_fraction": min_green,
+            "min_plant_hue_fraction": min_hue,
             "confidence": float(CONFIDENCE_THRESHOLD),
-            "max_normalised_entropy": float(MAX_NORMALISED_ENTROPY),
+            "max_normalised_entropy": (float(MAX_NORMALISED_ENTROPY)
+                                       if use_entropy else None),
         },
+        "gate_loosened": bool(args.loose_gate),
+        "entropy_check": use_entropy,
+        "reject_class": args.reject_class,
         "gate_input": "centre-cropped square at native resolution, as traced "
                       "through CameraFragment -> ClassificationViewModel",
-        "decision_order": "gate -> confidence -> entropy (as in "
-                          "ClassificationViewModel.evaluate)",
+        "decision_order": order,
         "sets": results,
     }
 
-    out = Path(cfg["paths"]["reports"]) / "leafgate_eval.json"
+    out = Path(cfg["paths"]["reports"]) / f"{args.out}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2))
     print(f"\n[report] {out}")
@@ -309,22 +402,30 @@ def write_markdown(payload: dict, path: Path) -> None:
     # Rounded for display: these are Kotlin Floats, so the stored values carry
     # float32 representation error (0.18 -> 0.18000000715255737). The JSON keeps
     # the exact values; the table does not need to show the noise.
-    L.append(f"Thresholds (unchanged): green {t['min_green_fraction']:.2f}, "
+    label = "loosened" if payload.get("gate_loosened") else "unchanged"
+    ent = (f"entropy {t['max_normalised_entropy']:.2f}"
+           if t.get("max_normalised_entropy") is not None
+           else "entropy check REMOVED")
+    L.append(f"Thresholds (colour gate {label}): "
+             f"green {t['min_green_fraction']:.2f}, "
              f"plant-hue {t['min_plant_hue_fraction']:.2f}, "
-             f"confidence {t['confidence']:.2f}, "
-             f"entropy {t['max_normalised_entropy']:.2f}  ")
+             f"confidence {t['confidence']:.2f}, {ent}  ")
+    if payload.get("reject_class"):
+        L.append(f"Counted as a rejection: a prediction of "
+                 f"`{payload['reject_class']}`  ")
     L.append(f"Gate input: {payload['gate_input']}  ")
     L.append(f"Decision order: {payload['decision_order']}\n")
 
     L.append("## Where each image is stopped\n")
-    L.append("| Set | n | Gate | Confidence | Entropy | Shown a name |")
-    L.append("|---|---:|---:|---:|---:|---:|")
+    L.append("| Set | n | Gate | Not-a-leaf | Confidence | Entropy | Shown a name |")
+    L.append("|---|---:|---:|---:|---:|---:|---:|")
     for s in payload["sets"]:
         if s.get("skipped"):
-            L.append(f"| {s['set']} | — | — | — | — | _{s['skipped']}_ |")
+            L.append(f"| {s['set']} | — | — | — | — | — | _{s['skipped']}_ |")
             continue
         o = s["app_order_outcome_pct"]
         L.append(f"| {s['set']} | {s['n_images']} | {o['gate_rejected']:.2f}% | "
+                 f"{o.get('class_rejected', 0.0):.2f}% | "
                  f"{o['confidence_rejected']:.2f}% | {o['entropy_rejected']:.2f}% | "
                  f"**{o['shown_a_disease_name']:.2f}%** |")
 
