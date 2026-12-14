@@ -124,3 +124,58 @@ the final table picks the other seeds up with no edit once they exist. Its
 leaf-check section (§4) is a single seed per arm by design, and now says so in
 the generated file: that section measures the pipeline's decision rule, not the
 model's accuracy, so it is not averaged the way the accuracy tables are.
+
+## 10. The S24 Ultra sweep ran twice: an on-charger pilot, then a canonical rerun
+The first S24 Ultra sweep was taken with the phone on the charger at 92-93% and
+39.8-42.1 C, which is outside the controls Chapter 3 commits to (40-80% battery,
+device cool, aeroplane mode). It is kept, in
+`artifacts/reports/device/SM-S928U/`, as a **pilot**: `run_conditions.json`
+records the actual battery level, temperature, power state and aeroplane-mode
+setting, and the generated table labels the sweep "pilot, conditions as
+recorded" rather than presenting it as protocol-compliant.
+
+It is worth keeping and worth not quoting. Twelve of its eighteen combinations
+were measured while the device reported **severe** thermal throttling, so the
+EfficientNet-Lite0 and ResNet50 latencies understate the hardware by an unknown
+margin. The MobileNetV2 rows, taken first while the phone was still only
+"moderate", are the usable part.
+
+The canonical sweep runs on battery and will land in a separate
+`SM-S928U_canonical/` directory, so the two can never be read as one.
+`run_device_benchmark_s24.ps1 -Canonical` refuses to measure anything unless the
+phone is unplugged, between 40 and 80 percent, below 35 C and in aeroplane mode,
+writing `run_conditions_REFUSED.json` naming the condition that failed. It also
+re-reads battery and temperature at the end, because a sweep that began cool and
+ended throttled is a different measurement.
+
+### Two constraints that are not obvious
+- `adb shell svc power stayon true` holds the screen awake **only while
+  charging**. On battery the benchmark activity would be backgrounded mid-sweep
+  and the suite would stop silently, so the script sets a 30 minute
+  `screen_off_timeout` instead and restores the previous value afterwards.
+- Aeroplane mode switches Wi-Fi off, which kills the wireless adb connection the
+  unplugged sweep depends on. Wi-Fi has to be re-enabled by hand after aeroplane
+  mode is turned on; Android permits that, and cellular and Bluetooth stay off,
+  which is what the control is for.
+
+## 11. The extra architectures are benchmarked without touching the Android code
+Only MobileNetV2 was bundled in the app, so EfficientNet-Lite0 and ResNet50 could
+not be measured on the phone. `TomatoClassifier.loadModelFile()` reads from
+assets only — there is no path-based loader — so the models had to go into the
+APK and the APK had to be rebuilt.
+
+No Kotlin changed. `BenchmarkActivity` already accepts `--es model <asset>`, and
+`TomatoClassifier.normalizationFor()` already selects CAFFE for an asset whose
+name contains "resnet" and IMAGENET for one containing "efficientnet" or
+"lite0", so the four new assets were named
+`resnet50_c0_fp32.tflite`, `resnet50_c1_int8_ptq.tflite`,
+`efficientnet_lite0_c0_fp32.tflite` and `efficientnet_lite0_c1_int8_ptq.tflite`
+and each is preprocessed correctly by the code as it stands. MobileNetV2 keeps
+the names `c0_fp32.tflite` and `c1_int8_ptq.tflite`, which the app itself loads
+at runtime, so the shipping path is untouched.
+
+The assets are copies of `artifacts/tflite/<arch>_seed42/`, verified identical
+by SHA-1 for the two that were already present. They are not committed (the
+repository excludes `*.tflite`), and they inflate the debug APK from 42 MB to
+about 160 MB, so they belong in the benchmark build only and should be removed
+from `android/app/src/main/assets/` before any release build.

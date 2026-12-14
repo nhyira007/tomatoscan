@@ -1,0 +1,32 @@
+{
+  "device": "samsung SM-S928U",
+  "soc": "SM8650",
+  "android_sdk": 35,
+  "abi": "arm64-v8a",
+  "total_ram_mb": 11068,
+  "warmup_runs": 10,
+  "measured_runs": 50,
+  "results": [
+    {
+      "model": "resnet50_c0_fp32.tflite",
+      "delegate": "cpu-xnnpack",
+      "quantized": "false",
+      "threads": "4",
+      "warmup_runs": "10",
+      "measured_runs": "50",
+      "min_ms": "226.59724",
+      "median_ms": "245.53635",
+      "p90_ms": "247.8198",
+      "p95_ms": "248.13864",
+      "max_ms": "250.36505",
+      "mean_ms": "240.50411041259767",
+      "model_size_bytes": "94047260",
+      "load_time_ms": "226.43437",
+      "requested_delegate": "GPU",
+      "actual_delegate": "cpu-xnnpack",
+      "peak_memory_kb": 285350,
+      "memory_delta_kb": 31166,
+      "thermal_status": "severe"
+    }
+  ]
+}

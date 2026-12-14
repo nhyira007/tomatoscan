@@ -1,0 +1,15 @@
+{
+  "device_model": "SM-S928U",
+  "manufacturer": "samsung",
+  "soc_model": "SM8650",
+  "board": "pineapple",
+  "android": "15",
+  "android_sdk": "35",
+  "abilist": "arm64-v8a",
+  "battery_level": "92",
+  "battery_temp_decidegC": "421",
+  "power_state": "AC powered: false;   USB powered: true",
+  "started": "2026-12-14T05:57:43.4292065+00:00",
+  "models": "efficientnet_lite0_c0_fp32.tflite,efficientnet_lite0_c1_int8_ptq.tflite,resnet50_c0_fp32.tflite,resnet50_c1_int8_ptq.tflite",
+  "delegates": "CPU,NNAPI,GPU"
+}
