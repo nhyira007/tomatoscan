@@ -30,6 +30,8 @@ treats `Not_tomato_leaf` as a rejection.
 | Arm | n | Sent to Not_tomato_leaf (%) | Stopped by gate or confidence (%) | Shown a tomato name (%) |
 |---|---:|---:|---:|---:|
 | 10-class bgaug, shipped rule | 726 | - | 62.53 | 37.47 |
+| 11-class, shipped rule | 726 | 29.06 | 43.39 | 27.55 |
+| 11-class, improved rule | 726 | 29.75 | 42.43 | 27.82 |
 
 Entropy rejections: 0.00% in every arm, so the three columns above sum to 100%.
 
@@ -38,12 +40,16 @@ Accuracy on the frames shown a name, same set:
 | Arm | Accuracy on shown (%) |
 |---|---:|
 | 10-class bgaug, shipped rule | 43.38 |
+| 11-class, shipped rule | 48.50 |
+| 11-class, improved rule | 49.01 |
 
 ### c. PlantDoc non-tomato leaves - real leaves, not tomato (PlantDoc); 'shown' is a FALSE ACCEPT
 
 | Arm | n | Sent to Not_tomato_leaf (%) | Stopped by gate or confidence (%) | Shown a tomato name (%) |
 |---|---:|---:|---:|---:|
 | 10-class bgaug, shipped rule | 1752 | - | 68.15 | 31.85 |
+| 11-class, shipped rule | 1752 | 54.74 | 33.22 | 12.04 |
+| 11-class, improved rule | 1752 | 59.13 | 28.42 | 12.44 |
 
 Entropy rejections: 0.00% in every arm, so the three columns above sum to 100%.
 
@@ -52,6 +58,8 @@ Entropy rejections: 0.00% in every arm, so the three columns above sum to 100%.
 | Arm | n | Sent to Not_tomato_leaf (%) | Stopped by gate or confidence (%) | Shown a tomato name (%) |
 |---|---:|---:|---:|---:|
 | 10-class bgaug, shipped rule | 500 | - | 95.20 | 4.80 |
+| 11-class, shipped rule | 500 | 33.80 | 65.80 | 0.40 |
+| 11-class, improved rule | 500 | 86.00 | 13.00 | 1.00 |
 
 Entropy rejections: 0.00% in every arm, so the three columns above sum to 100%.
 
@@ -59,19 +67,27 @@ Entropy rejections: 0.00% in every arm, so the three columns above sum to 100%.
 
 Real tomato leaves. A fall in false accepts on sets c and d is only worth having if this row holds up.
 
-| Arm | Sent to Not_tomato_leaf (%) | Stopped by gate or confidence (%) | Shown a tomato name (%) | Accuracy on shown (%) |
-|---|---:|---:|---:|---:|
-| 10-class bgaug, shipped rule | - | 20.14 | 79.86 | 97.55 |
+**Not like-for-like across arms, unlike the field sets above.** Set (a) is each config's own test split, so the 10-class arm sees 2,398 tomato images while the 11-class arms see 2,880 - the same 2,398 plus the 482 held-out `Not_tomato_leaf` images. Most of the 11-class arms' 'sent to Not_tomato_leaf' figure here is those negatives being rejected correctly, which is the right answer rather than a cost. Read the n column, and take the true cost to clean tomato data from `tomato_only_comparison.md`, which restricts both arms to the identical 2,398 files. Sets b, c and d are read from `data/plantdoc-*` and `data/negatives/` independently of the config, so those are directly comparable.
+
+| Arm | n | Sent to Not_tomato_leaf (%) | Stopped by gate or confidence (%) | Shown a tomato name (%) | Accuracy on shown (%) |
+|---|---:|---:|---:|---:|---:|
+| 10-class bgaug, shipped rule | 2398 | - | 20.14 | 79.86 | 97.55 |
+| 11-class, shipped rule | 2880 | 11.11 | 22.32 | 66.56 | 97.24 |
+| 11-class, improved rule | 2880 | 13.61 | 15.80 | 70.59 | 97.29 |
 
 ### Secondary: held-out Not_tomato_leaf test images
 
-Not available for this seed yet.
+| Set | n | Recall (%) | Why this is secondary |
+|---|---:|---:|---|
+| Not_tomato_leaf test split | 482 | 96.68 | same source pools as training (PlantVillage-Extra pepper and potato, DTD textures); not an independent test of rejection |
 
 Decision rule actually used by each arm:
 
 | Arm | Gate loosened | Entropy check | Reject class | Report |
 |---|---|---|---|---|
 | 10-class bgaug, shipped rule | False | True | - | `artifacts/reports/leafgate_eval_seed42_bgaug.json` |
+| 11-class, shipped rule | False | True | Not_tomato_leaf | `artifacts/reports/improved/leafgate_eval_improved_shipped_rule.json` |
+| 11-class, improved rule | True | False | Not_tomato_leaf | `artifacts/reports/improved/leafgate_eval_improved.json` |
 
 ## Seed 1337
 
@@ -109,9 +125,11 @@ Entropy rejections: 0.00% in every arm, so the three columns above sum to 100%.
 
 Real tomato leaves. A fall in false accepts on sets c and d is only worth having if this row holds up.
 
-| Arm | Sent to Not_tomato_leaf (%) | Stopped by gate or confidence (%) | Shown a tomato name (%) | Accuracy on shown (%) |
-|---|---:|---:|---:|---:|
-| 10-class bgaug, shipped rule | - | 20.10 | 79.90 | 97.76 |
+**Not like-for-like across arms, unlike the field sets above.** Set (a) is each config's own test split, so the 10-class arm sees 2,398 tomato images while the 11-class arms see 2,880 - the same 2,398 plus the 482 held-out `Not_tomato_leaf` images. Most of the 11-class arms' 'sent to Not_tomato_leaf' figure here is those negatives being rejected correctly, which is the right answer rather than a cost. Read the n column, and take the true cost to clean tomato data from `tomato_only_comparison.md`, which restricts both arms to the identical 2,398 files. Sets b, c and d are read from `data/plantdoc-*` and `data/negatives/` independently of the config, so those are directly comparable.
+
+| Arm | n | Sent to Not_tomato_leaf (%) | Stopped by gate or confidence (%) | Shown a tomato name (%) | Accuracy on shown (%) |
+|---|---:|---:|---:|---:|---:|
+| 10-class bgaug, shipped rule | 2398 | - | 20.10 | 79.90 | 97.76 |
 
 ### Secondary: held-out Not_tomato_leaf test images
 
