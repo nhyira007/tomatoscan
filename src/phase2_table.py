@@ -22,9 +22,29 @@ REPORTS = Path("artifacts/reports")
 OUT = REPORTS / "phase2_bgaug_vs_baseline.md"
 
 SEEDS = [42, 1337, 2026]
-# Seeds whose bgaug run completed all 40 epochs. Others are listed as interim
-# and kept out of the matched mean.
-COMPLETE_BGAUG = [42, 1337]
+MODELS = Path("artifacts/models")
+
+
+def complete_bgaug_seeds():
+    """Seeds whose bgaug training ran to completion.
+
+    src/train.py writes run.json only after the final epoch, so its presence is
+    the end-of-training marker. An interrupted run's artefacts are moved aside
+    by run_c_seed2026.sh to <dir>.interrupted-epoch27, so the plain directory
+    never holds a stale run.json from a killed run.
+
+    Derived rather than hardcoded so that the seed 2026 rerun joins the matched
+    mean the moment it lands, without anyone editing this file. Seeds without a
+    completed run are reported individually and kept out of every mean.
+    """
+    done = []
+    for seed in SEEDS:
+        if (MODELS / f"mobilenetv2_seed{seed}_bgaug" / "run.json").exists():
+            done.append(seed)
+    return done
+
+
+COMPLETE_BGAUG = complete_bgaug_seeds()
 CONFIGS = [("c0_fp32", "FP32"), ("c1_int8_ptq", "INT8")]
 BACKGROUNDS = ["uniform", "noise", "soil", "foliage"]
 
