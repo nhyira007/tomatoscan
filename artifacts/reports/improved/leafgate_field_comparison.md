@@ -140,3 +140,55 @@ Decision rule actually used by each arm:
 | Arm | Gate loosened | Entropy check | Reject class | Report |
 |---|---|---|---|---|
 | 10-class bgaug, shipped rule | False | True | - | `artifacts/reports/leafgate_eval_seed1337_bgaug.json` |
+
+## Seed 2026
+
+### b. PlantDoc tomato subset - tomato leaves; 'shown' is correct behaviour
+
+| Arm | n | Sent to Not_tomato_leaf (%) | Stopped by gate or confidence (%) | Shown a tomato name (%) |
+|---|---:|---:|---:|---:|
+| 10-class bgaug, shipped rule | 726 | - | 64.60 | 35.40 |
+
+Entropy rejections: 0.00% in every arm, so the three columns above sum to 100%.
+
+Accuracy on the frames shown a name, same set:
+
+| Arm | Accuracy on shown (%) |
+|---|---:|
+| 10-class bgaug, shipped rule | 41.25 |
+
+### c. PlantDoc non-tomato leaves - real leaves, not tomato (PlantDoc); 'shown' is a FALSE ACCEPT
+
+| Arm | n | Sent to Not_tomato_leaf (%) | Stopped by gate or confidence (%) | Shown a tomato name (%) |
+|---|---:|---:|---:|---:|
+| 10-class bgaug, shipped rule | 1752 | - | 69.81 | 30.19 |
+
+Entropy rejections: 0.00% in every arm, so the three columns above sum to 100%.
+
+### d. Non-plant negatives - not a plant at all (COCO 2017 val); 'shown' is a FALSE ACCEPT
+
+| Arm | n | Sent to Not_tomato_leaf (%) | Stopped by gate or confidence (%) | Shown a tomato name (%) |
+|---|---:|---:|---:|---:|
+| 10-class bgaug, shipped rule | 500 | - | 91.60 | 8.40 |
+
+Entropy rejections: 0.00% in every arm, so the three columns above sum to 100%.
+
+### Control - a. PlantVillage test split
+
+Real tomato leaves. A fall in false accepts on sets c and d is only worth having if this row holds up.
+
+**Not like-for-like across arms, unlike the field sets above.** Set (a) is each config's own test split, so the 10-class arm sees 2,398 tomato images while the 11-class arms see 2,880 - the same 2,398 plus the 482 held-out `Not_tomato_leaf` images. Most of the 11-class arms' 'sent to Not_tomato_leaf' figure here is those negatives being rejected correctly, which is the right answer rather than a cost. Read the n column, and take the true cost to clean tomato data from `tomato_only_comparison.md`, which restricts both arms to the identical 2,398 files. Sets b, c and d are read from `data/plantdoc-*` and `data/negatives/` independently of the config, so those are directly comparable.
+
+| Arm | n | Sent to Not_tomato_leaf (%) | Stopped by gate or confidence (%) | Shown a tomato name (%) | Accuracy on shown (%) |
+|---|---:|---:|---:|---:|---:|
+| 10-class bgaug, shipped rule | 2398 | - | 24.14 | 75.85 | 97.31 |
+
+### Secondary: held-out Not_tomato_leaf test images
+
+Not available for this seed yet.
+
+Decision rule actually used by each arm:
+
+| Arm | Gate loosened | Entropy check | Reject class | Report |
+|---|---|---|---|---|
+| 10-class bgaug, shipped rule | False | True | - | `artifacts/reports/leafgate_eval_seed2026_bgaug.json` |

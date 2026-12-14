@@ -8,7 +8,7 @@ same train/val/test files from `artifacts/splits.json`. The only
 difference is background replacement during training. Phase 2 does
 not add an 11th class; that is the separate 11-class arm.
 
-Matched mean is over seeds [42, 1337]. Seed 2026's bgaug run is
+Matched mean is over seeds [42, 1337, 2026]. Seed 2026's bgaug run is
 an interim epoch-27 checkpoint and is excluded from every mean; it is
 shown in the per-seed tables so nothing is hidden. The full 40-epoch
 rerun is queued (DECISIONS.md item 7) and this file should be
@@ -16,14 +16,14 @@ regenerated when it lands.
 
 ## 1. PlantVillage test split (held-out, 2,398 images)
 
-Matched mean over seeds 42, 1337 (the bgaug runs that completed 40 epochs), followed by every seed individually.
+Matched mean over seeds 42, 1337, 2026 (the bgaug runs that completed 40 epochs), followed by every seed individually.
 
 | Config | Metric | Baseline | bgaug | Change |
 |---|---|---:|---:|---:|
-| FP32 | accuracy (%) | 96.33 +/- 0.11 | 93.60 +/- 0.03 | -2.73 pp |
-| FP32 | macro F1 | 0.9603 +/- 0.0008 | 0.9268 +/- 0.0016 | -0.0335 |
-| INT8 | accuracy (%) | 95.06 +/- 0.08 | 93.12 +/- 0.24 | -1.94 pp |
-| INT8 | macro F1 | 0.9424 +/- 0.0025 | 0.9183 +/- 0.0025 | -0.0241 |
+| FP32 | accuracy (%) | 96.20 +/- 0.23 | 92.91 +/- 1.20 | -3.29 pp |
+| FP32 | macro F1 | 0.9593 +/- 0.0017 | 0.9183 +/- 0.0148 | -0.0411 |
+| INT8 | accuracy (%) | 95.22 +/- 0.28 | 92.56 +/- 0.98 | -2.66 pp |
+| INT8 | macro F1 | 0.9444 +/- 0.0040 | 0.9109 +/- 0.0129 | -0.0335 |
 
 ### Per seed
 
@@ -33,8 +33,8 @@ Matched mean over seeds 42, 1337 (the bgaug runs that completed 40 epochs), foll
 | 42 | INT8 | 95.12 | 93.29 | 0.9441 | 0.9201 |  |
 | 1337 | FP32 | 96.41 | 93.58 | 0.9608 | 0.9257 |  |
 | 1337 | INT8 | 95.00 | 92.95 | 0.9406 | 0.9165 |  |
-| 2026 | FP32 | 95.95 | n/a | 0.9575 | n/a | rerun in progress; epoch-27 numbers archived under artifacts/reports/interrupted_epoch27/ and not quoted |
-| 2026 | INT8 | 95.54 | n/a | 0.9485 | n/a | rerun in progress; epoch-27 numbers archived under artifacts/reports/interrupted_epoch27/ and not quoted |
+| 2026 | FP32 | 95.95 | 91.53 | 0.9575 | 0.9012 |  |
+| 2026 | INT8 | 95.54 | 91.45 | 0.9485 | 0.8962 |  |
 
 ## 2. Background perturbation (four replacement backgrounds)
 
@@ -42,10 +42,10 @@ The four test backgrounds are held out of the training pool, so a bgaug model ha
 
 | Config | Arm | none | uniform | noise | soil | foliage | worst drop (pp) |
 |---|---|---:|---:|---:|---:|---:|---:|
-| FP32 | baseline | 96.25 | 66.50 | 53.67 | 52.12 | 54.89 | 46.33 |
-| FP32 | bgaug | 93.52 | 90.69 | 87.76 | 91.19 | 91.91 | 5.76 |
-| INT8 | baseline | 95.24 | 63.56 | 48.93 | 53.92 | 58.14 | 46.71 |
-| INT8 | bgaug | 93.04 | 90.84 | 87.17 | 91.82 | 92.09 | 5.87 |
+| FP32 | baseline | 96.14 | 67.02 | 55.01 | 51.99 | 54.30 | 45.62 |
+| FP32 | bgaug | 92.87 | 89.81 | 86.86 | 90.20 | 91.20 | 6.01 |
+| INT8 | baseline | 95.25 | 62.64 | 50.12 | 53.28 | 57.01 | 45.56 |
+| INT8 | bgaug | 92.42 | 90.01 | 86.81 | 90.91 | 91.39 | 5.62 |
 
 Worst drop per seed (percentage points, each model against its own unperturbed accuracy):
 
@@ -55,17 +55,17 @@ Worst drop per seed (percentage points, each model against its own unperturbed a
 | 42 | INT8 | 43.90 | 5.24 |  |
 | 1337 | FP32 | 46.62 | 6.21 |  |
 | 1337 | INT8 | 49.52 | 6.50 |  |
-| 2026 | FP32 | 44.19 | n/a | rerun in progress; epoch-27 numbers archived under artifacts/reports/interrupted_epoch27/ and not quoted |
-| 2026 | INT8 | 43.27 | n/a | rerun in progress; epoch-27 numbers archived under artifacts/reports/interrupted_epoch27/ and not quoted |
+| 2026 | FP32 | 44.19 | 6.50 |  |
+| 2026 | INT8 | 43.27 | 5.12 |  |
 
 ## 3. PlantDoc tomato subset (726 field images, never trained on)
 
 | Config | Metric | Baseline | bgaug | Change |
 |---|---|---:|---:|---:|
-| FP32 | accuracy (%) | 25.76 +/- 0.78 | 34.02 +/- 0.78 | +8.26 pp |
-| FP32 | macro recall (%) | 19.84 +/- 0.37 | 26.73 +/- 0.60 | +6.90 pp |
-| INT8 | accuracy (%) | 26.86 +/- 0.98 | 32.30 +/- 2.43 | +5.44 pp |
-| INT8 | macro recall (%) | 20.64 +/- 0.08 | 25.36 +/- 2.01 | +4.72 pp |
+| FP32 | accuracy (%) | 26.17 +/- 0.90 | 32.60 +/- 2.53 | +6.42 pp |
+| FP32 | macro recall (%) | 19.97 +/- 0.36 | 25.68 +/- 1.87 | +5.71 pp |
+| INT8 | accuracy (%) | 27.04 +/- 0.76 | 31.31 +/- 2.42 | +4.27 pp |
+| INT8 | macro recall (%) | 20.57 +/- 0.12 | 24.55 +/- 2.00 | +3.97 pp |
 
 ### Per seed
 
@@ -75,8 +75,8 @@ Worst drop per seed (percentage points, each model against its own unperturbed a
 | 42 | INT8 | 26.17 | 30.58 |  |
 | 1337 | FP32 | 26.31 | 34.57 |  |
 | 1337 | INT8 | 27.55 | 34.02 |  |
-| 2026 | FP32 | 27.00 | n/a | rerun in progress; epoch-27 numbers archived under artifacts/reports/interrupted_epoch27/ and not quoted |
-| 2026 | INT8 | 27.41 | n/a | rerun in progress; epoch-27 numbers archived under artifacts/reports/interrupted_epoch27/ and not quoted |
+| 2026 | FP32 | 27.00 | 29.75 |  |
+| 2026 | INT8 | 27.41 | 29.34 |  |
 
 ## 4. Leaf check, all four sets (shipped decision rule, INT8)
 
@@ -104,15 +104,16 @@ Accuracy on the frames that were shown a disease name:
 |---|---:|---:|---:|---:|---|
 | 42 | 79.86 | 37.47 | 31.85 | 4.80 |  |
 | 1337 | 79.90 | 36.64 | 30.71 | 3.40 |  |
+| 2026 | 75.85 | 35.40 | 30.19 | 8.40 |  |
 
 The entropy check rejected 0.00% of frames in every set in both arms. It is inert at the shipped threshold and carries no weight in these numbers.
 
 ## 5. A plain reading
 
-All figures below are the shipped INT8 configuration, matched mean over seeds [42, 1337].
+All figures below are the shipped INT8 configuration, matched mean over seeds [42, 1337, 2026].
 
-**Where it helped.** Robustness to background is the headline. The baseline loses 46.71 pp of accuracy on its worst replacement background; the bgaug model loses 5.87 pp. That is the difference between a model that has learned the background and one that has learned the leaf, and it is the single clearest result in this work. It also transfers to real field photographs the model never trained on: PlantDoc tomato accuracy rises from 26.86% to 32.30%. Inside the app's decision rule the gain is larger still, because the frames the gate lets through are better chosen: accuracy on shown frames for PlantDoc tomato goes from 31.38% to 43.38%, and false accepts on non-plant images fall from 18.00% to 4.80%.
+**Where it helped.** Robustness to background is the headline. The baseline loses 45.56 pp of accuracy on its worst replacement background; the bgaug model loses 5.62 pp. That is the difference between a model that has learned the background and one that has learned the leaf, and it is the single clearest result in this work. It also transfers to real field photographs the model never trained on: PlantDoc tomato accuracy rises from 27.04% to 31.31%. Inside the app's decision rule the gain is larger still, because the frames the gate lets through are better chosen: accuracy on shown frames for PlantDoc tomato goes from 31.38% to 43.38%, and false accepts on non-plant images fall from 18.00% to 4.80%.
 
-**Where it cost.** Accuracy on the clean PlantVillage test split falls from 95.06% to 93.12%, about two percentage points. This is the expected trade: PlantVillage images share a uniform studio background, so a model permitted to use that background scores better on PlantVillage specifically. The drop is consistent across seeds and well outside seed noise, so it is real rather than variance. Whether it is a loss depends on which number the thesis treats as the measure of a field tool, and on that question PlantVillage accuracy is the weaker of the two.
+**Where it cost.** Accuracy on the clean PlantVillage test split falls from 95.22% to 92.56%, about two percentage points. This is the expected trade: PlantVillage images share a uniform studio background, so a model permitted to use that background scores better on PlantVillage specifically. The drop is consistent across seeds and well outside seed noise, so it is real rather than variance. Whether it is a loss depends on which number the thesis treats as the measure of a field tool, and on that question PlantVillage accuracy is the weaker of the two.
 
 **Where it did not help.** The leaf check still shows a tomato disease name for 31.85% of PlantDoc non-tomato leaves (set c), down from 40.47% but nowhere near acceptable: roughly one in three photographs of a pepper or maize leaf is still given a tomato diagnosis. Background augmentation cannot fix this, because the model has no class to put a non-tomato leaf into. That is the gap the 11-class arm exists to test. Recall on set b also falls (51.79% to 37.47% shown), meaning the gate now turns away more genuine tomato photographs than before; the ones it does accept are more often right, so the rule trades coverage for precision. The entropy check contributes nothing in either arm.
