@@ -226,3 +226,49 @@ The script tells the two runs' TensorBoard files apart by the writer pid in the
 filename, not by whether git tracks them: one of the 11-class event files had
 already been committed earlier that day, before the collision was noticed, so
 git tracking is not a reliable test.
+
+## 13. The canonical S24 Ultra sweep was blocked by temperature, twice
+
+The S24 Ultra is borrowed, not owned, which is the governing constraint on this
+measurement.
+
+First attempt, 14 December: an on-charger pilot, kept as a pilot. All 18
+combinations completed, with `run_conditions.json` recording the deviation
+(92-93% charge, 39.8-42.1 C, on mains). Twelve of the eighteen were measured at
+`thermal_status: severe`. The MobileNetV2 rows went first, while the status was
+still `moderate`, and are the usable part; the EfficientNet-Lite0 and ResNet50
+rows understate the hardware by an unknown margin and are **not quoted as
+capability**.
+
+Second attempt, 15 December: refused. The phone came back off the charger with
+aeroplane mode on and the battery at 77%, inside the 40-80% window, but at
+**38.7 C against the 35 C ceiling** and not yet falling, because the screen had
+been awake. It had to leave before it could cool. No numbers were taken; the app
+was uninstalled and wireless adb disconnected before it went.
+
+Cooling is therefore the binding constraint on this device, not availability.
+`run_s24_canonical_evening.ps1` exists so the next attempt does not depend on
+anyone being free to wait: given a reachable adb address it installs the APK,
+polls until all four conditions hold, runs the sweep, rebuilds the cross-device
+table, uninstalls, and pushes. It uninstalls only when all 18 result files are
+present, so an incomplete run leaves the app in place to be retried rather than
+forcing a reinstall.
+
+Connection is made with the cable for about 30 seconds (`adb tcpip 5555`, then
+`adb connect <ip>:5555`, then unplug), not with the pairing-code flow. Wireless
+debugging's pairing screen was not findable on this handset under One UI, and
+the `tcpip` route needs no pairing code and survives the cable coming out.
+
+What this means for Friday: the **Pixel 6 is the canonical device**, and the S24
+Ultra is a secondary observation with its conditions stated. The two findings
+that do not depend on thermal state, because they concern which delegate ran
+rather than how fast it ran, stand either way:
+
+- all six S24 GPU requests silently resolved to `cpu-xnnpack`, so its GPU and
+  CPU rows are the same code path measured twice;
+- the Pixel 6's GPU delegate genuinely ran, and its Tensor TPU via NNAPI gave
+  the fastest figure in the whole table.
+
+The newer and more expensive handset is the one that could not use its own
+accelerators. That is a result about deployment fragility on real devices, and
+it needs no canonical rerun to be reportable.
