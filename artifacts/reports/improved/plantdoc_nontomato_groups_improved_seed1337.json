@@ -1,0 +1,90 @@
+{
+  "model": "artifacts/tflite/improved/mobilenetv2_seed1337/c1_int8_ptq.tflite",
+  "architecture": "mobilenetv2",
+  "config": "configs/config_improved.yaml",
+  "gate_loosened": true,
+  "entropy_check": false,
+  "reject_class": "Not_tomato_leaf",
+  "note": "No image in either group is a tomato leaf, so 'shown a disease name' is the false-accept rate.",
+  "groups": [
+    {
+      "set": "trained crops (bell pepper, potato)",
+      "n_images": 337,
+      "n_unreadable": 0,
+      "app_order_outcome_pct": {
+        "gate_rejected": 0.3,
+        "class_rejected": 51.04,
+        "confidence_rejected": 33.83,
+        "entropy_rejected": 0.0,
+        "shown_a_disease_name": 14.84
+      },
+      "app_order_outcome_counts": {
+        "gate_rejected": 1,
+        "class_rejected": 172,
+        "confidence_rejected": 114,
+        "entropy_rejected": 0,
+        "shown_a_disease_name": 50
+      },
+      "total_rejected_pct": 85.17,
+      "independent_of_order": {
+        "n_reached_model": 336,
+        "pct_of_scored_below_confidence": 52.98,
+        "pct_of_scored_above_entropy": 0.0,
+        "pct_of_scored_failing_both": 0.0
+      },
+      "green_fraction_mean": 0.6529,
+      "false_accept_pct": 14.84,
+      "per_directory": [
+        "Bell_pepper_leaf",
+        "Bell_pepper_leaf_spot",
+        "Potato_leaf_early_blight",
+        "Potato_leaf_late_blight"
+      ]
+    },
+    {
+      "set": "unseen crops (all others)",
+      "n_images": 1415,
+      "n_unreadable": 0,
+      "app_order_outcome_pct": {
+        "gate_rejected": 0.14,
+        "class_rejected": 59.29,
+        "confidence_rejected": 32.72,
+        "entropy_rejected": 0.0,
+        "shown_a_disease_name": 7.84
+      },
+      "app_order_outcome_counts": {
+        "gate_rejected": 2,
+        "class_rejected": 839,
+        "confidence_rejected": 463,
+        "entropy_rejected": 0,
+        "shown_a_disease_name": 111
+      },
+      "total_rejected_pct": 92.15,
+      "independent_of_order": {
+        "n_reached_model": 1413,
+        "pct_of_scored_below_confidence": 58.03,
+        "pct_of_scored_above_entropy": 0.0,
+        "pct_of_scored_failing_both": 0.0
+      },
+      "green_fraction_mean": 0.5809,
+      "false_accept_pct": 7.84,
+      "per_directory": [
+        "Apple_Scab_Leaf",
+        "Apple_leaf",
+        "Apple_rust_leaf",
+        "Blueberry_leaf",
+        "Cherry_leaf",
+        "Corn_Gray_leaf_spot",
+        "Corn_leaf_blight",
+        "Corn_rust_leaf",
+        "Peach_leaf",
+        "Raspberry_leaf",
+        "Soyabean_leaf",
+        "Squash_Powdery_mildew_leaf",
+        "Strawberry_leaf",
+        "grape_leaf",
+        "grape_leaf_black_rot"
+      ]
+    }
+  ]
+}

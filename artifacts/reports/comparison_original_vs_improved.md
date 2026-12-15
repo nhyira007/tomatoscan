@@ -10,7 +10,7 @@ Arm C's PlantVillage and PlantDoc figures cover the 2,398 tomato test images onl
 |---|---:|---:|
 | A. original | 95.22% ±0.27 | 0.9444 ±0.0039 |
 | B. + background replacement | 92.56% ±0.92 | 0.9109 ±0.0119 |
-| C. + background + 11th class | 92.62% (1) | 0.9122 (1) |
+| C. + background + 11th class | 92.45% ±0.21 | 0.9126 ±0.0032 |
 
 ## 2. Background perturbation (accuracy with the leaf kept, the background replaced)
 
@@ -18,7 +18,7 @@ Arm C's PlantVillage and PlantDoc figures cover the 2,398 tomato test images onl
 |---|---:|---:|---:|---:|---:|---:|
 | A. original | 95.25% ±0.19 | 62.64% ±2.03 | 50.12% ±3.29 | 53.28% ±2.77 | 57.01% ±2.31 | -45.13 pp |
 | B. + background replacement | 92.42% ±1.03 | 90.01% ±1.49 | 86.81% ±0.96 | 90.91% ±1.46 | 91.39% ±1.21 | -5.62 pp |
-| C. + background + 11th class | 92.49% (1) | 89.06% (1) | 87.59% (1) | 91.45% (1) | 91.32% (1) | -4.90 pp |
+| C. + background + 11th class | 92.28% ±0.19 | 89.09% ±0.42 | 87.28% ±1.34 | 91.20% ±0.71 | 91.28% ±0.69 | -5.00 pp |
 
 ## 3. PlantDoc tomato subset (out-of-distribution, 726 field photographs)
 
@@ -26,7 +26,7 @@ Arm C's PlantVillage and PlantDoc figures cover the 2,398 tomato test images onl
 |---|---:|---:|
 | A. original | 27.04% ±0.69 | 20.57% ±0.12 |
 | B. + background replacement | 31.31% ±2.34 | 24.55% ±1.93 |
-| C. + background + 11th class | 26.86% (1) | 20.45% (1) |
+| C. + background + 11th class | 25.57% ±1.17 | 19.61% ±0.67 |
 
 ## 4. The leaf check, as the app runs it
 

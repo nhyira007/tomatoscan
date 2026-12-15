@@ -30,12 +30,20 @@ Two scorings, answering different questions:
 | 42 | 10-class (bgaug) | 93.62 | 0.9279 | - | - |
 | 42 | 11-class, as deployed | 93.91 | 0.9305 | +0.29 pp | +0.0026 |
 | 42 | 11-class, reject disabled | 93.91 | 0.9305 | +0.29 pp | +0.0026 |
+| 1337 | 10-class (bgaug) | 93.58 | 0.9257 | - | - |
+| 1337 | 11-class, as deployed | 92.74 | 0.9175 | -0.83 pp | -0.0083 |
+| 1337 | 11-class, reject disabled | 92.79 | 0.9175 | -0.79 pp | -0.0083 |
+| 2026 | 10-class (bgaug) | 91.53 | 0.9012 | - | - |
+| 2026 | 11-class, as deployed | 92.99 | 0.9204 | +1.46 pp | +0.0192 |
+| 2026 | 11-class, reject disabled | 93.08 | 0.9208 | +1.54 pp | +0.0196 |
 
 What the eleventh class costs and buys, same seeds:
 
 | Seed | Tomato leaves sent to Not_tomato_leaf | as % of 2,398 | Recall on the 482 held-out negatives (%) |
 |---|---:|---:|---:|
 | 42 | 0 | 0.00 | 95.64 |
+| 1337 | 3 | 0.13 | 97.30 |
+| 2026 | 3 | 0.13 | 97.51 |
 
 ## INT8
 
@@ -44,9 +52,17 @@ What the eleventh class costs and buys, same seeds:
 | 42 | 10-class (bgaug) | 93.29 | 0.9201 | - | - |
 | 42 | 11-class, as deployed | 92.62 | 0.9122 | -0.67 pp | -0.0079 |
 | 42 | 11-class, reject disabled | 92.66 | 0.9123 | -0.63 pp | -0.0078 |
+| 1337 | 10-class (bgaug) | 92.95 | 0.9165 | - | - |
+| 1337 | 11-class, as deployed | 92.20 | 0.9096 | -0.75 pp | -0.0069 |
+| 1337 | 11-class, reject disabled | 92.33 | 0.9103 | -0.63 pp | -0.0062 |
+| 2026 | 10-class (bgaug) | 91.45 | 0.8962 | - | - |
+| 2026 | 11-class, as deployed | 92.54 | 0.9159 | +1.08 pp | +0.0197 |
+| 2026 | 11-class, reject disabled | 92.62 | 0.9163 | +1.17 pp | +0.0201 |
 
 What the eleventh class costs and buys, same seeds:
 
 | Seed | Tomato leaves sent to Not_tomato_leaf | as % of 2,398 | Recall on the 482 held-out negatives (%) |
 |---|---:|---:|---:|
 | 42 | 3 | 0.13 | 96.68 |
+| 1337 | 5 | 0.21 | 97.10 |
+| 2026 | 3 | 0.13 | 97.30 |
